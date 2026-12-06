@@ -47,6 +47,16 @@ const NotificationDetailPage = lazy(() =>
 const EnquiriesPage = lazy(() =>
   import('./pages/platform/EnquiriesPage').then((m) => ({ default: m.EnquiriesPage })),
 );
+const PublicFeedbackPage = lazy(() =>
+  import('./pages/feedback/FeedbackPages').then((m) => ({ default: m.PublicFeedbackPage })),
+);
+const CompanyFeedbackPage = lazy(() =>
+  import('./pages/feedback/FeedbackPages').then((m) => ({ default: m.CompanyFeedbackPage })),
+);
+const PlatformFeedbackPage = lazy(() =>
+  import('./pages/feedback/FeedbackPages').then((m) => ({ default: m.PlatformFeedbackPage })),
+);
+const PosPage = lazy(() => import('./pages/company/PosPage').then((m) => ({ default: m.PosPage })));
 const SalariesPage = lazy(() =>
   import('./pages/company/SalaryPages').then((m) => ({ default: m.SalariesPage })),
 );
@@ -307,6 +317,8 @@ export const router = createBrowserRouter([
       { path: 'boarding', element: s(<BoardingPage />) },
       { path: 'reports', element: s(<ReportsPage />) },
       { path: 'recruitment', element: s(<RecruitmentPage />) },
+      { path: 'pos', element: s(<PosPage />) },
+      { path: 'customer-feedback', element: s(<CompanyFeedbackPage />) },
       { path: 'salaries', element: s(<SalariesPage />) },
       { path: 'my-salary', element: s(<MySalaryPage />) },
       { path: 'dispatch', element: s(<DispatchPage />) },
@@ -323,6 +335,7 @@ export const router = createBrowserRouter([
       { path: 'dashboard', element: s(<PlatformOverviewPage />) },
       { path: 'overview', element: <Navigate to="../dashboard" replace /> },
       { path: 'enquiries', element: s(<EnquiriesPage />) },
+      { path: 'feedback', element: s(<PlatformFeedbackPage />) },
       { path: 'notifications', element: s(<NotificationsPage />) },
       { path: 'notifications/:id', element: s(<NotificationDetailPage />) },
       { path: 'companies', element: s(<PlatformTenantsPage />) },
@@ -343,6 +356,7 @@ export const router = createBrowserRouter([
       { path: 'trips/:tripId', element: s(<TripBookPage />) },
       { path: 'jobs', element: s(<JobBoardPage />) },
       { path: 'jobs/:id', element: s(<JobDetailPage />) },
+      { path: 'feedback', element: s(<PublicFeedbackPage />) },
     ],
   },
   {

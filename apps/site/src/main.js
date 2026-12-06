@@ -179,15 +179,19 @@ document.querySelectorAll('form[data-kind]').forEach((form) => {
     e.preventDefault();
     if (!form.reportValidity()) return;
     const button = form.querySelector('button[type="submit"]');
-    const body = { kind: form.dataset.kind };
+    const feedback = form.dataset.kind === 'FEEDBACK';
+    const body = feedback ? {} : { kind: form.dataset.kind };
     for (const [k, v] of new FormData(form)) {
       const t = String(v).trim();
-      if (t) body[k] = t;
+      if (!t) continue;
+      if (k === 'consent') {
+        if (!feedback) body.consent = true; // the feedback form has no such field
+      } else body[k] = k === 'rating' ? Number(t) : t;
     }
     button.disabled = true;
     say('Sending…', true);
     try {
-      const res = await fetch('/api/v1/public/inquiries', {
+      const res = await fetch(feedback ? '/api/v1/public/feedback' : '/api/v1/public/inquiries', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify(body),
@@ -197,7 +201,9 @@ document.querySelectorAll('form[data-kind]').forEach((form) => {
         say(
           form.dataset.kind === 'DEMO'
             ? 'Thank you. We have your request and will reply within one working day to confirm a time.'
-            : 'Thank you. Your message has been sent and we will reply soon.',
+            : feedback
+              ? 'Thank you for your feedback. It has been sent to our team.'
+              : 'Thank you. Your message has been sent and we will reply soon.',
           true,
         );
       } else {

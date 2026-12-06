@@ -47,6 +47,11 @@ export const DEFAULT_TENANT_ROLES: Record<string, { name: string; permissions: P
     name: 'Ticketing/Sales Agent',
     permissions: ['route.read', 'trip.read', 'booking.read', 'booking.manage', 'payment.collect'],
   },
+  /** Sells tickets at the bus terminal on the point of sale, to people who do not book online. */
+  cashier: {
+    name: 'Cashier (POS)',
+    permissions: ['route.read', 'trip.read', 'booking.read', 'booking.manage', 'payment.collect'],
+  },
   driver: { name: 'Driver', permissions: ['trip.read', 'ticket.validate'] },
   finance_officer: {
     name: 'Finance Officer',

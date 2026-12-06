@@ -852,6 +852,7 @@ add({
           </label>
           <label>Message<textarea name="message" required minlength="10" maxlength="4000" placeholder="Tell us about your company and what you need"></textarea></label>
           <label class="hp" aria-hidden="true">Leave this empty<input name="website" tabindex="-1" autocomplete="off" /></label>
+          <label class="agree"><input type="checkbox" name="consent" required /><span>I agree that NTS Digital Solutions may use these details to reply to me. See the <a href="/privacy-policy">privacy policy</a>.</span></label>
           <div class="form__btns">
             <button class="btn btn--primary" type="submit">Send message</button>
             <a class="btn btn--wa" href="__WA__" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 32 32" class="wa-ico" aria-hidden="true"><use /></svg>Or chat on WhatsApp</a>
@@ -900,9 +901,38 @@ add({
           </div>
           <label>Anything we should know? (optional)<textarea name="message" maxlength="4000" placeholder="Routes, number of agents, what you want to improve"></textarea></label>
           <label class="hp" aria-hidden="true">Leave this empty<input name="website" tabindex="-1" autocomplete="off" /></label>
+          <label class="agree"><input type="checkbox" name="consent" required /><span>I agree that NTS Digital Solutions may use these details to reply to me. See the <a href="/privacy-policy">privacy policy</a>.</span></label>
           <div class="form__btns"><button class="btn btn--accent" type="submit">Request my demo</button></div>
           <p class="form__status" role="status" aria-live="polite"></p>
           <p class="note">We use these details only to arrange your demo and reply to you.</p>
+        </form>
+      </div>
+    </section>`,
+});
+
+// ================================================================================ FEEDBACK
+add({
+  file: 'feedback.html',
+  title: 'Give feedback | NTS Transport',
+  desc: 'Tell us what you think of NTS Transport. Your feedback goes straight to the NTS Digital Solutions team.',
+  scene: 'soft',
+  crumb: 'Feedback',
+  body: `${head('Feedback', 'Tell us what you think.', 'Good or bad, we read every message. It goes straight to the team that builds NTS Transport.')}
+    <section class="section" id="feedback">
+      <div class="wrap">
+        <form class="card form" id="feedback-form" data-kind="FEEDBACK" data-reveal="up" novalidate>
+          <fieldset class="rate"><legend>Your rating</legend>
+            ${[5, 4, 3, 2, 1].map((n) => `<input type="radio" id="rate${n}" name="rating" value="${n}" required /><label for="rate${n}" title="${n} out of 5"><span class="sr-only">${n} out of 5</span>★</label>`).join('')}
+          </fieldset>
+          <label>Your feedback<textarea name="message" required minlength="5" maxlength="3000" placeholder="What works, what does not, what you would like to see"></textarea></label>
+          <div class="form__row">
+            <label>Name (optional)<input name="name" maxlength="120" autocomplete="name" /></label>
+            <label>Email (optional)<input name="email" type="email" maxlength="254" autocomplete="email" /></label>
+          </div>
+          <label class="hp" aria-hidden="true">Leave this empty<input name="website" tabindex="-1" autocomplete="off" /></label>
+          <label class="agree"><input type="checkbox" name="consent" required /><span>I agree that NTS Digital Solutions may use these details to reply to me. See the <a href="/privacy-policy">privacy policy</a>.</span></label>
+          <div class="form__btns"><button class="btn btn--primary" type="submit">Send feedback</button></div>
+          <p class="form__status" role="status" aria-live="polite"></p>
         </form>
       </div>
     </section>`,

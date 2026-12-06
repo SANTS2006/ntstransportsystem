@@ -8,6 +8,7 @@ import {
   Mail,
   Plus,
   Power,
+  Star,
   ScrollText,
 } from 'lucide-react';
 import { useState } from 'react';
@@ -52,6 +53,7 @@ export function PlatformLayout() {
         { to: '/platform/dashboard', label: 'Dashboard', icon: LayoutDashboard, group: 'Platform' },
         { to: '/platform/companies', label: 'Companies', icon: Building2, group: 'Platform' },
         { to: '/platform/enquiries', label: 'Enquiries', icon: Inbox, group: 'Platform' },
+        { to: '/platform/feedback', label: 'Feedback', icon: Star, group: 'Platform' },
         { to: '/platform/email', label: 'Email', icon: Mail, group: 'Platform' },
         { to: '/platform/audit', label: 'Audit log', icon: ScrollText, group: 'Platform' },
         ...(user.platformRoles.includes('SUPER_ADMIN')

@@ -38,6 +38,8 @@ const inquiryBody = z
       .string()
       .regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Use a valid HH:MM time')
       .optional(),
+    /** The visitor ticked "I agree" to us using their details to reply. */
+    consent: z.literal(true),
     /** A trap for robots: people never see this field, so a filled one is discarded. */
     website: z.string().max(200).optional(),
   })

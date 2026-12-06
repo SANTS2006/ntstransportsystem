@@ -25,6 +25,8 @@ import {
   Route,
   ScanLine,
   Ticket,
+  Star,
+  Store,
   UserPlus,
   UserRound,
   Users,
@@ -77,6 +79,13 @@ export function companyNav(a: CompanyAccess): NavItem[] {
     add(can(a, 'route.read'), 'Network', 'locations', 'Locations', MapPin);
     add(can(a, 'fleet.read'), 'Network', 'vehicles', 'Vehicles', Bus);
     add(can(a, 'fleet.read'), 'Network', 'seat-layouts', 'Seat layouts', Armchair);
+    add(
+      can(a, 'booking.manage') && can(a, 'payment.collect') && can(a, 'trip.read'),
+      'Sales',
+      'pos',
+      'Point of sale',
+      Store,
+    );
     add(can(a, 'booking.read'), 'Sales', 'bookings', 'Bookings', Ticket);
     add(can(a, 'payment.manage'), 'Sales', 'payments', 'Payments', Wallet);
     add(can(a, 'membership.read'), 'People', 'members', 'Staff', Users);
@@ -86,6 +95,7 @@ export function companyNav(a: CompanyAccess): NavItem[] {
     add(can(a, 'salary.manage'), 'Finance', 'salaries', 'Salaries', Coins);
     add(can(a, 'finance.report.read'), 'Insight', 'reports', 'Reports', BarChart3);
     add(can(a, 'support.manage'), 'Insight', 'complaints', 'Complaints', MessageSquareWarning);
+    add(can(a, 'support.manage'), 'Insight', 'customer-feedback', 'Feedback', Star);
     add(can(a, 'audit.read'), 'Insight', 'audit', 'Activity', History);
     add(can(a, 'tenant.profile.update'), 'Company', 'company', 'Company details', Building2);
     add(can(a, 'tenant.profile.update'), 'Company', 'branding', 'Branding', Palette);

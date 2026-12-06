@@ -1507,3 +1507,72 @@ summary {
     font-size: 15px;
   }
 }
+
+/* ---- Agreement checkbox and star rating --------------------------------------------------------------- */
+.form .agree {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  font-size: 13.5px;
+  font-weight: 400;
+  color: var(--mute);
+}
+.form .agree input {
+  width: 20px;
+  min-height: 20px;
+  height: 20px;
+  margin-top: 2px;
+  flex: none;
+  accent-color: var(--orange);
+}
+.form .agree a {
+  color: var(--blue-300);
+  text-decoration: underline !important;
+}
+.rate {
+  display: flex;
+  flex-direction: row-reverse;
+  justify-content: flex-end;
+  gap: 4px;
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.rate legend {
+  float: left;
+  width: 100%;
+  margin-bottom: 6px;
+  font-size: 14px;
+  font-weight: 500;
+}
+.rate input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.rate label {
+  display: block;
+  font-size: 38px;
+  line-height: 1;
+  cursor: pointer;
+  color: rgb(255 255 255 / 0.22);
+  transition: color 0.15s;
+}
+.rate label:hover,
+.rate label:hover ~ label,
+.rate input:checked ~ label {
+  color: var(--orange);
+}
+.rate input:focus-visible + label {
+  outline: 2px solid var(--orange);
+  border-radius: 6px;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

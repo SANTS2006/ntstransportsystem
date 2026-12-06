@@ -83,6 +83,8 @@ import { healthRouter, type ReadinessCheck } from './modules/health/health.route
 import { mountWeb, siblingSiteDir } from './web-static.js';
 import { inquiryRouter } from './modules/inquiry/inquiry.routes.js';
 import { InquiryService } from './modules/inquiry/inquiry.service.js';
+import { feedbackRouter } from './modules/inquiry/feedback.routes.js';
+import { FeedbackService } from './modules/inquiry/feedback.service.js';
 import { errorHandler, notFoundHandler, requestId } from './platform/http.js';
 import { mountApiDocs } from './openapi/docs.js';
 import { Router, routesOf, type RouteInfo } from './platform/router.js';
@@ -331,6 +333,14 @@ export function createApp({
       v1.use(webhookRouter({ payments }));
     }
     v1.use(salaryRouter({ db, salary: new SalaryService(db) }));
+    v1.use(
+      feedbackRouter({
+        db,
+        feedback: new FeedbackService(db, mailer, env.CONTACT_INBOX_EMAIL),
+        env,
+        rateLimitStores,
+      }),
+    );
     v1.use(
       inquiryRouter({
         db,

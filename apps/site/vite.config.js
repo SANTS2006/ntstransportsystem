@@ -12,6 +12,7 @@ const PAGES = [
   ['about.html', 0.6, 'yearly'],
   ['faq.html', 0.7, 'monthly'],
   ['contact.html', 0.8, 'yearly'],
+  ['feedback.html', 0.5, 'yearly'],
   ['privacy-policy.html', 0.3, 'yearly'],
   ['terms-of-use.html', 0.3, 'yearly'],
 ];

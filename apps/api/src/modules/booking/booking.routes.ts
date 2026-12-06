@@ -54,7 +54,11 @@ const bookingCreate = z
     contact: z
       .object({
         name: trim.min(2).max(120),
-        phone: trim.regex(/^\+?[0-9 ()-]{6,20}$/, 'Enter a valid phone number'),
+        // Blank for a walk-in customer at the terminal who has no phone.
+        phone: trim
+          .regex(/^\+?[0-9 ()-]{6,20}$/, 'Enter a valid phone number')
+          .optional()
+          .default(''),
         email: z.email().max(254).optional(),
       })
       .strict(),

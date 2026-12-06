@@ -20,6 +20,7 @@ import { requestSchemas as dispatch } from '../modules/catalog/dispatch.routes.j
 import { requestSchemas as crew } from '../modules/crew/crew.routes.js';
 import { requestSchemas as salary } from '../modules/salary/salary.routes.js';
 import { requestSchemas as inquiry } from '../modules/inquiry/inquiry.routes.js';
+import { requestSchemas as feedbackBodies } from '../modules/inquiry/feedback.routes.js';
 import { requestSchemas as platform } from '../modules/tenants/platform.routes.js';
 import { requestSchemas as branding } from '../modules/branding/branding.routes.js';
 import { platformEmailSchema } from '../modules/notifications/platform-email.routes.js';
@@ -1703,6 +1704,54 @@ export const operations: Record<string, Operation> = {
     access: 'public',
     body: inquiry.inquiryBody,
     ok: 201,
+  },
+  'POST /api/v1/public/feedback': {
+    summary: 'Send feedback from the platform website or a company website',
+    description:
+      'Public. With companySlug it is feedback about that company, read by the platform administrators and the company administrators; without it, about the platform website, read by the platform administrators. Rate limited like enquiries.',
+    tag: 'Website',
+    access: 'public',
+    body: feedbackBodies.feedbackBody,
+    ok: 201,
+  },
+  'GET /api/v1/platform/feedback': {
+    summary: 'List website feedback (platform and companies)',
+    tag: 'Website',
+    access: 'platform',
+    paged: true,
+    query: [
+      { name: 'status', description: 'Filter by status', enum: ['NEW', 'HANDLED'] },
+      {
+        name: 'scope',
+        description: 'platform = the platform website only; companies = company websites only',
+        enum: ['platform', 'companies'],
+      },
+    ],
+    ok: 200,
+  },
+  'POST /api/v1/platform/feedback/{id}/handled': {
+    summary: 'Mark feedback handled or open again',
+    tag: 'Website',
+    access: 'platform',
+    body: feedbackBodies.handledBody,
+    ok: 204,
+  },
+  'GET /api/v1/tenants/{tenantId}/feedback': {
+    summary: "Feedback from the company's own website",
+    tag: 'Website',
+    access: T,
+    permission: 'support.manage',
+    paged: true,
+    query: [{ name: 'status', description: 'Filter by status', enum: ['NEW', 'HANDLED'] }],
+    ok: 200,
+  },
+  'POST /api/v1/tenants/{tenantId}/feedback/{id}/handled': {
+    summary: 'Mark feedback handled or open again',
+    tag: 'Website',
+    access: T,
+    permission: 'support.manage',
+    body: feedbackBodies.handledBody,
+    ok: 204,
   },
   'GET /api/v1/platform/inquiries': {
     summary: 'List website messages and demo requests',

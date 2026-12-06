@@ -119,7 +119,7 @@ export function NotificationBell({ base }: { base?: string } = {}) {
         <div
           role="dialog"
           aria-label="Notifications"
-          className="absolute right-0 z-40 mt-2 w-80 max-w-[calc(100vw-2rem)] rounded-xl border border-slate-200 bg-white shadow-level3 dark:border-slate-700 dark:bg-slate-900"
+          className="fixed inset-x-3 top-16 z-50 rounded-xl sm:absolute sm:inset-x-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-80 border border-slate-200 bg-white shadow-level3 dark:border-slate-700 dark:bg-slate-900"
         >
           <div className="flex items-center justify-between border-b border-slate-200 px-3 py-2 dark:border-slate-700">
             <p className="text-sm font-semibold">Notifications</p>
@@ -132,7 +132,7 @@ export function NotificationBell({ base }: { base?: string } = {}) {
               Mark all read
             </Button>
           </div>
-          <div className="max-h-96 overflow-y-auto">
+          <div className="max-h-[65dvh] overflow-y-auto sm:max-h-96">
             {list.isPending && (
               <div className="p-4">
                 <PageLoader label="Loading notifications" />

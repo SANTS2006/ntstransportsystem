@@ -91,6 +91,7 @@ export function mountLayout() {
         <a href="/about">About us</a>
         <a href="/faq">FAQ</a>
         <a href="/contact">Contact</a>
+        <a href="/feedback">Give feedback</a>
         <a href="/privacy-policy">Privacy policy</a>
         <a href="/terms-of-use">Terms of use</a>
       </div>

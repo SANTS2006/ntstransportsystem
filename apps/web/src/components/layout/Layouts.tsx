@@ -3,6 +3,7 @@ import {
   Bell,
   Briefcase,
   Check,
+  Globe,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -153,6 +154,9 @@ function CompanyFooter({ company, base }: { company: CompanyBrand; base: string 
           <Link className={link} to={`${base}/jobs`}>
             Jobs
           </Link>
+          <Link className={link} to={`${base}/feedback`}>
+            Feedback
+          </Link>
           <Link className={link} to={`${base}/login`}>
             Sign in
           </Link>
@@ -244,7 +248,9 @@ export function PublicLayout({
       <MaintenanceBanner />
       <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/90 backdrop-blur dark:border-slate-800 dark:bg-slate-900/90">
         <div className="flex w-full items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
-          <Brand company={company} home={base || undefined} />
+          <div className="min-w-0 flex-1 md:flex-none">
+            <Brand company={company} home={base || undefined} />
+          </div>
           <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
             {links.map((l) => (
               <NavLink key={l.to} to={l.to} className={navLink}>
@@ -252,18 +258,18 @@ export function PublicLayout({
               </NavLink>
             ))}
           </nav>
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             <ThemeToggle />
             {loading ? null : user ? (
               <>
                 <NotificationBell />
-                <span className="hidden sm:block">
-                  <Link className={linkButton('primary')} to={`${appRoot()}/dashboard`}>
-                    Open dashboard
-                  </Link>
-                </span>
-                <Link to={appRoot()} aria-label="My account" className="sm:hidden">
-                  <Avatar name={user.displayName} version={user.avatarVersion} />
+                <Link
+                  className={`${linkButton('primary')} whitespace-nowrap`}
+                  aria-label="Go to system"
+                  to={base ? `${base}/dashboard` : `${appRoot()}/dashboard`}
+                >
+                  <LayoutDashboard aria-hidden="true" className="size-4" strokeWidth={1.8} />
+                  <span className="hidden sm:inline">Go to system</span>
                 </Link>
               </>
             ) : (
@@ -792,6 +798,17 @@ export function DashboardShell({
             <Brand company={company} home={`${account}/dashboard`} />
           </div>
           <div className="flex items-center gap-2">
+            {company && account.length > 1 && (
+              <Link
+                to={account}
+                aria-label="Company website"
+                title="Company website"
+                className={`${linkButton('secondary')} whitespace-nowrap`}
+              >
+                <Globe aria-hidden="true" className="size-4" strokeWidth={1.8} />
+                <span className="hidden md:inline">Company website</span>
+              </Link>
+            )}
             <ThemeToggle />
             <NotificationBell base={account} />
             <ProfileMenu account={account} onSignOut={() => signOut.mutate()} />

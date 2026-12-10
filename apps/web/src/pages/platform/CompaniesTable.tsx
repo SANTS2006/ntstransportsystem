@@ -1,6 +1,7 @@
 import { ListTools } from '../../components/ui/ListTools';
 import { ExternalLink, Pencil } from 'lucide-react';
 import { Button } from '../../components/ui/Button';
+import { AssignPlan } from './AssignPlan';
 import { StatusBadge } from '../../components/ui/Card';
 
 export interface TenantRow {
@@ -16,12 +17,13 @@ export interface TenantRow {
   logoUrl: string | null;
   admins: { name: string; email: string | null }[];
 }
-export type Action = 'approve' | 'reject' | 'suspend' | 'reactivate' | 'deactivate';
+export type Action = 'approve' | 'reject' | 'suspend' | 'reactivate' | 'deactivate' | 'restore';
 
 export const ACTIONS_BY_STATUS: Record<string, Action[]> = {
   PENDING: ['approve', 'reject'],
   ACTIVE: ['suspend', 'deactivate'],
   SUSPENDED: ['reactivate', 'deactivate'],
+  DEACTIVATED: ['restore'],
 };
 
 const label = (a: Action) => a.charAt(0).toUpperCase() + a.slice(1);
@@ -99,10 +101,13 @@ function Actions({
         <Pencil aria-hidden="true" className="size-3.5" strokeWidth={1.8} />
         Edit
       </Button>
+      {(t.status === 'ACTIVE' || t.status === 'SUSPENDED') && <AssignPlan tenant={t} />}
       {(ACTIONS_BY_STATUS[t.status] ?? []).map((a) => (
         <Button
           key={a}
-          variant={a === 'approve' || a === 'reactivate' ? 'primary' : 'dangerQuiet'}
+          variant={
+            a === 'approve' || a === 'reactivate' || a === 'restore' ? 'primary' : 'dangerQuiet'
+          }
           className="!min-h-9 !px-3 !text-sm whitespace-nowrap"
           onClick={() => onAction(t, a)}
         >

@@ -4,6 +4,7 @@ import { useParams } from 'react-router';
 import { api } from '../../lib/api';
 import { rememberCompany } from '../../lib/company-page';
 import { useDocumentBrand } from '../../lib/document-brand';
+import { UnavailablePage } from './Unavailable';
 import { CompanyPublicContext, type PublicCompany } from '../../lib/company-public';
 import { brandStyle } from '../../lib/theme';
 import NotFoundPage from '../../pages/NotFoundPage';
@@ -28,6 +29,8 @@ export function CompanyPublicLayout() {
   }, [company]);
   if (found.isPending) return <PageLoader label="Loading" full />;
   if (!company) return <NotFoundPage />;
+  if (company.unavailable)
+    return <UnavailablePage kind={company.unavailable} name={company.name} />;
   return (
     <CompanyPublicContext.Provider value={company}>
       <div style={brandStyle(company.primaryColor, company.accentColor)}>

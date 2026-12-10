@@ -56,6 +56,23 @@ const CompanyFeedbackPage = lazy(() =>
 const PlatformFeedbackPage = lazy(() =>
   import('./pages/feedback/FeedbackPages').then((m) => ({ default: m.PlatformFeedbackPage })),
 );
+const PlansPage = lazy(() =>
+  import('./pages/platform/PlansPage').then((m) => ({ default: m.PlansPage })),
+);
+const SubscriptionPaymentsPage = lazy(() =>
+  import('./pages/platform/SubscriptionPages').then((m) => ({
+    default: m.SubscriptionPaymentsPage,
+  })),
+);
+const AnalyticsPage = lazy(() =>
+  import('./pages/platform/SubscriptionPages').then((m) => ({ default: m.AnalyticsPage })),
+);
+const BillingPage = lazy(() =>
+  import('./pages/company/BillingPages').then((m) => ({ default: m.BillingPage })),
+);
+const FundsPage = lazy(() =>
+  import('./pages/company/BillingPages').then((m) => ({ default: m.FundsPage })),
+);
 const PosPage = lazy(() => import('./pages/company/PosPage').then((m) => ({ default: m.PosPage })));
 const SalariesPage = lazy(() =>
   import('./pages/company/SalaryPages').then((m) => ({ default: m.SalariesPage })),
@@ -318,6 +335,8 @@ export const router = createBrowserRouter([
       { path: 'reports', element: s(<ReportsPage />) },
       { path: 'recruitment', element: s(<RecruitmentPage />) },
       { path: 'pos', element: s(<PosPage />) },
+      { path: 'billing', element: s(<BillingPage />) },
+      { path: 'funds', element: s(<FundsPage />) },
       { path: 'customer-feedback', element: s(<CompanyFeedbackPage />) },
       { path: 'salaries', element: s(<SalariesPage />) },
       { path: 'my-salary', element: s(<MySalaryPage />) },
@@ -335,6 +354,9 @@ export const router = createBrowserRouter([
       { path: 'dashboard', element: s(<PlatformOverviewPage />) },
       { path: 'overview', element: <Navigate to="../dashboard" replace /> },
       { path: 'enquiries', element: s(<EnquiriesPage />) },
+      { path: 'plans', element: s(<PlansPage />) },
+      { path: 'subscription-payments', element: s(<SubscriptionPaymentsPage />) },
+      { path: 'analytics', element: s(<AnalyticsPage />) },
       { path: 'feedback', element: s(<PlatformFeedbackPage />) },
       { path: 'notifications', element: s(<NotificationsPage />) },
       { path: 'notifications/:id', element: s(<NotificationDetailPage />) },

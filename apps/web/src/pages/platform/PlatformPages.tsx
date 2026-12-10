@@ -1,7 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   Bell,
+  Banknote,
   Building2,
+  Layers,
+  LineChart,
   Inbox,
   DatabaseBackup,
   LayoutDashboard,
@@ -27,7 +30,7 @@ import { CompaniesTable, type Action, type TenantRow } from './CompaniesTable';
 import { EditCompanyDialog } from './EditCompanyDialog';
 import { RegisterCompanyDialog } from './RegisterCompanyDialog';
 
-const NEEDS_REASON: Action[] = ['reject', 'suspend', 'deactivate'];
+const NEEDS_REASON: Action[] = ['reject', 'suspend', 'deactivate', 'restore'];
 
 const STATUSES = ['ACTIVE', 'PENDING', 'SUSPENDED', 'REJECTED', 'DEACTIVATED', 'ALL'];
 
@@ -52,6 +55,14 @@ export function PlatformLayout() {
       nav={[
         { to: '/platform/dashboard', label: 'Dashboard', icon: LayoutDashboard, group: 'Platform' },
         { to: '/platform/companies', label: 'Companies', icon: Building2, group: 'Platform' },
+        { to: '/platform/plans', label: 'Plans', icon: Layers, group: 'Subscriptions' },
+        {
+          to: '/platform/subscription-payments',
+          label: 'Payments and revenue',
+          icon: Banknote,
+          group: 'Subscriptions',
+        },
+        { to: '/platform/analytics', label: 'Analytics', icon: LineChart, group: 'Subscriptions' },
         { to: '/platform/enquiries', label: 'Enquiries', icon: Inbox, group: 'Platform' },
         { to: '/platform/feedback', label: 'Feedback', icon: Star, group: 'Platform' },
         { to: '/platform/email', label: 'Email', icon: Mail, group: 'Platform' },

@@ -8,6 +8,8 @@ export interface PublicCompany {
   logoUrl: string | null;
   primaryColor: string | null;
   accentColor: string | null;
+  /** Set when the company's website is switched off: the visitor sees an explanation instead. */
+  unavailable?: 'SUSPENDED' | 'DELETED';
 }
 
 export const CompanyPublicContext = createContext<PublicCompany | null>(null);

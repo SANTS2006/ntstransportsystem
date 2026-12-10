@@ -27,6 +27,8 @@ import {
   Ticket,
   Star,
   Store,
+  CreditCard,
+  PiggyBank,
   UserPlus,
   UserRound,
   Users,
@@ -37,7 +39,8 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { Navigate, Outlet } from 'react-router';
+import { Navigate, Outlet, useLocation } from 'react-router';
+import { UnavailablePage } from '../../components/layout/Unavailable';
 import { z } from 'zod';
 import { useAuth } from '../../auth/AuthProvider';
 import { DashboardShell, type NavItem } from '../../components/layout/Layouts';
@@ -92,6 +95,8 @@ export function companyNav(a: CompanyAccess): NavItem[] {
     add(can(a, 'membership.read'), 'People', 'users', 'Users', UserRound);
     add(can(a, 'role.read'), 'People', 'roles', 'Roles', KeyRound);
     add(can(a, 'recruitment.manage'), 'People', 'recruitment', 'Recruitment', UserPlus);
+    add(can(a, 'billing.manage'), 'Finance', 'billing', 'Billing and plan', CreditCard);
+    add(can(a, 'funds.manage'), 'Finance', 'funds', 'My business funds', PiggyBank);
     add(can(a, 'salary.manage'), 'Finance', 'salaries', 'Salaries', Coins);
     add(can(a, 'finance.report.read'), 'Insight', 'reports', 'Reports', BarChart3);
     add(can(a, 'support.manage'), 'Insight', 'complaints', 'Complaints', MessageSquareWarning);
@@ -109,6 +114,7 @@ export function companyNav(a: CompanyAccess): NavItem[] {
 
 /** Loads the caller's role in this company. Navigation is hidden by permission; the API enforces it. */
 export function CompanyLayout({ tenantId }: { tenantId: string }) {
+  const here = useLocation();
   const profile = useQuery({
     queryKey: ['company', tenantId, 'profile'],
     queryFn: ({ signal }) => api<Profile>(`/tenants/${tenantId}/profile`, { signal }),
@@ -141,6 +147,18 @@ export function CompanyLayout({ tenantId }: { tenantId: string }) {
   if (q.error instanceof ApiError && q.error.code === 'ROLE_NOT_ACTIVE') {
     return <Navigate to={`${appRoot()}/dashboard`} replace />;
   }
+  // The company is switched off by the platform: the person is told, with nothing else.
+  if (
+    q.error instanceof ApiError &&
+    (q.error.code === 'TENANT_SUSPENDED' || q.error.code === 'TENANT_DELETED')
+  ) {
+    return (
+      <UnavailablePage
+        kind={q.error.code === 'TENANT_DELETED' ? 'DELETED' : 'SUSPENDED'}
+        name={profile.data?.name}
+      />
+    );
+  }
   if (q.error || !q.data) {
     // Non-members and unknown companies look identical (404) by design.
     return (
@@ -151,7 +169,19 @@ export function CompanyLayout({ tenantId }: { tenantId: string }) {
   }
   const a = q.data;
   const name = profile.data?.name ?? '';
-  const nav = companyNav(a);
+  // A lapsed subscription pauses the company for everyone but the person who can pay.
+  if (a.subscription?.blocked) {
+    if (!can(a, 'billing.manage')) return <UnavailablePage kind="SUSPENDED" name={name} />;
+    if (
+      !here.pathname.endsWith('/billing') &&
+      !here.pathname.endsWith('/notifications') &&
+      !here.pathname.includes('/notifications/')
+    )
+      return <Navigate to={`${appRoot()}/billing`} replace />;
+  }
+  const nav = a.subscription?.blocked
+    ? companyNav(a).filter((n) => n.to.endsWith('/billing') || n.to.endsWith('/notifications'))
+    : companyNav(a);
   for (const t of mine.data?.tenants ?? []) {
     if (t.membershipStatus === 'ACTIVE' && t.tenantId !== tenantId) {
       nav.push({

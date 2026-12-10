@@ -4,6 +4,8 @@ export interface CompanyAccess {
   role: { key: string };
   tenantStatus: string;
   permissions: string[];
+  /** null for companies that predate plans. */
+  subscription?: { status: string; blocked: boolean } | null;
 }
 
 export const AccessContext = createContext<{ tenantId: string; access: CompanyAccess } | null>(

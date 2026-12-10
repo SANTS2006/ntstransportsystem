@@ -1,4 +1,5 @@
 import { useMutation } from '@tanstack/react-query';
+import { PhoneInput } from '../../components/ui/PhoneInput';
 import { useConfirm } from '../../components/ui/Confirm';
 import { useState } from 'react';
 import { Link } from 'react-router';
@@ -116,15 +117,7 @@ export function ProfilePage() {
             onChange={(e) => setName(e.target.value)}
           />
           <Field label="Email address" value={user.email ?? ''} disabled readOnly />
-          <Field
-            label="Phone number"
-            type="tel"
-            autoComplete="tel"
-            placeholder="+232 76 123456"
-            hint="Your company sees this in the staff list. Leave empty to remove it."
-            value={phone}
-            onChange={(e) => setPhone(e.target.value)}
-          />
+          <PhoneInput label="Phone number" value={phone} onChange={(v) => setPhone(v)} />
           <p className="text-xs text-slate-500">
             Your email address is how you sign in, so it cannot be changed here.
           </p>

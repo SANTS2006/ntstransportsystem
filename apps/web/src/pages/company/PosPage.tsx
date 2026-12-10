@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { PhoneInput } from '../../components/ui/PhoneInput';
 import { Printer, Receipt, RotateCcw } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { Alert, ErrorAlert } from '../../components/ui/Alert';
@@ -272,11 +273,10 @@ export function PosPage() {
                   value={customer.name}
                   onChange={(e) => setCustomer((c) => ({ ...c, name: e.target.value }))}
                 />
-                <Field
+                <PhoneInput
                   label="Phone (optional)"
-                  type="tel"
                   value={customer.phone}
-                  onChange={(e) => setCustomer((c) => ({ ...c, phone: e.target.value }))}
+                  onChange={(v) => setCustomer((c) => ({ ...c, phone: v }))}
                 />
               </div>
               {picked.length > 1 && (

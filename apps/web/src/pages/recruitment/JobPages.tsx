@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { PhoneInput } from '../../components/ui/PhoneInput';
 import { companyPath } from '../../lib/company-page';
 import { ListTools } from '../../components/ui/ListTools';
 import { useCompanyPublic } from '../../lib/company-public';
@@ -251,11 +252,10 @@ export function JobDetailPage() {
               value={form.fullName}
               onChange={(e) => setForm((f) => ({ ...f, fullName: e.target.value }))}
             />
-            <Field
+            <PhoneInput
               label="Phone number"
-              type="tel"
               value={form.phoneNumber}
-              onChange={(e) => setForm((f) => ({ ...f, phoneNumber: e.target.value }))}
+              onChange={(v) => setForm((f) => ({ ...f, phoneNumber: v }))}
             />
             <Field
               label="Years of experience"

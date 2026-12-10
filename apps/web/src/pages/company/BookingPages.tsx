@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { PhoneInput } from '../../components/ui/PhoneInput';
 import { useConfirm } from '../../components/ui/Confirm';
 import { ListTools } from '../../components/ui/ListTools';
 import { useRef, useState } from 'react';
@@ -260,11 +261,10 @@ export function BookingsPage() {
                   value={contact.name}
                   onChange={(e) => setContact((c) => ({ ...c, name: e.target.value }))}
                 />
-                <Field
+                <PhoneInput
                   label="Contact phone"
-                  type="tel"
                   value={contact.phone}
-                  onChange={(e) => setContact((c) => ({ ...c, phone: e.target.value }))}
+                  onChange={(v) => setContact((c) => ({ ...c, phone: v }))}
                 />
                 <Field
                   label="Contact email (optional)"

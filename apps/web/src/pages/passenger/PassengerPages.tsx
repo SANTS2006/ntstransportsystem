@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { PhoneInput } from '../../components/ui/PhoneInput';
 import { companyPath } from '../../lib/company-page';
 import { useCompanyPublic } from '../../lib/company-public';
 import { useCompanyLinks } from '../../lib/company-links';
@@ -387,12 +388,11 @@ export function TripBookPage() {
                     value={contact.name}
                     onChange={(e) => setContact((c) => ({ ...c, name: e.target.value }))}
                   />
-                  <Field
+                  <PhoneInput
                     label="Contact phone"
-                    type="tel"
-                    value={contact.phone}
                     hint="We use it for notices about this trip."
-                    onChange={(e) => setContact((c) => ({ ...c, phone: e.target.value }))}
+                    value={contact.phone}
+                    onChange={(v) => setContact((c) => ({ ...c, phone: v }))}
                   />
                   {picked.map((s) => (
                     <Field

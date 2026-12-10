@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { PhoneInput } from '../../components/ui/PhoneInput';
 import { ListTools } from '../../components/ui/ListTools';
 import { useState } from 'react';
 import { Alert, ErrorAlert } from '../../components/ui/Alert';
@@ -780,11 +781,10 @@ function InterviewDialog({
             value={f.contactPerson}
             onChange={(e) => set('contactPerson', e.target.value)}
           />
-          <Field
+          <PhoneInput
             label="Contact phone (optional)"
-            type="tel"
             value={f.contactPhone}
-            onChange={(e) => set('contactPhone', e.target.value)}
+            onChange={(v) => set('contactPhone', v)}
           />
         </div>
         <div>

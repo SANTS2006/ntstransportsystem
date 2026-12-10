@@ -111,7 +111,20 @@ export class BrandingService {
   async publicBySlug(slug: string) {
     return withDb(this.db, { platform: true }, async (tx) => {
       const t = await tx.tenant.findUnique({ where: { slug } });
-      if (!t || t.status !== 'ACTIVE') return null;
+      if (!t) return null;
+      // A suspended or deleted company still has an address: visitors are told, not shown a 404.
+      if (t.status === 'SUSPENDED' || t.status === 'DEACTIVATED') {
+        return {
+          id: t.id,
+          name: t.name,
+          slug: t.slug,
+          primaryColor: null,
+          accentColor: null,
+          logoUrl: null,
+          unavailable: t.status === 'SUSPENDED' ? ('SUSPENDED' as const) : ('DELETED' as const),
+        };
+      }
+      if (t.status !== 'ACTIVE') return null;
       const b = await tx.tenantBranding.findUnique({
         where: { tenantId: t.id },
         select: { primaryColor: true, accentColor: true, logoType: true, updatedAt: true },

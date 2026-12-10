@@ -81,6 +81,8 @@ import type { Db } from './platform/db.js';
 import type { RateLimitStoreFactory } from './platform/redis.js';
 import { healthRouter, type ReadinessCheck } from './modules/health/health.routes.js';
 import { mountWeb, siblingSiteDir } from './web-static.js';
+import { buildSubscriptionServices } from './modules/subscription/factory.js';
+import { subscriptionRouter } from './modules/subscription/subscription.routes.js';
 import { inquiryRouter } from './modules/inquiry/inquiry.routes.js';
 import { InquiryService } from './modules/inquiry/inquiry.service.js';
 import { feedbackRouter } from './modules/inquiry/feedback.routes.js';
@@ -333,6 +335,15 @@ export function createApp({
       v1.use(webhookRouter({ payments }));
     }
     v1.use(salaryRouter({ db, salary: new SalaryService(db) }));
+    {
+      const sv = buildSubscriptionServices(
+        db,
+        paymentGateway ?? new MonimeGateway(env.MONIME_API_BASE),
+        mailer,
+        env,
+      );
+      v1.use(subscriptionRouter({ db, ...sv, env, rateLimitStores }));
+    }
     v1.use(
       feedbackRouter({
         db,

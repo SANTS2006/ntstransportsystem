@@ -26,6 +26,8 @@ export const PERMISSIONS = [
   'recruitment.manage',
   'support.manage',
   'salary.manage',
+  'billing.manage',
+  'funds.manage',
 ] as const;
 
 export type Permission = (typeof PERMISSIONS)[number];
@@ -36,7 +38,11 @@ export const DEFAULT_TENANT_ROLES: Record<string, { name: string; permissions: P
   admin: {
     name: 'Company Administrator',
     permissions: PERMISSIONS.filter(
-      (p) => p !== 'finance.report.read' && p !== 'hr.read' && p !== 'salary.manage',
+      (p) =>
+        p !== 'finance.report.read' &&
+        p !== 'hr.read' &&
+        p !== 'salary.manage' &&
+        p !== 'funds.manage',
     ),
   },
   dispatcher: {
@@ -55,7 +61,13 @@ export const DEFAULT_TENANT_ROLES: Record<string, { name: string; permissions: P
   driver: { name: 'Driver', permissions: ['trip.read', 'ticket.validate'] },
   finance_officer: {
     name: 'Finance Officer',
-    permissions: ['payment.read', 'finance.report.read', 'booking.read', 'salary.manage'],
+    permissions: [
+      'payment.read',
+      'finance.report.read',
+      'booking.read',
+      'salary.manage',
+      'funds.manage',
+    ],
   },
   hr_manager: { name: 'HR Manager', permissions: ['hr.read', 'hr.manage', 'recruitment.manage'] },
   auditor: {

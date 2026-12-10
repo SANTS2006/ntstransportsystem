@@ -171,14 +171,19 @@ model Tenant {
   schedules   Schedule[]
   trips       Trip[]
 
-  staffProfiles      StaffProfile[]
-  salaryStructures   SalaryStructure[]
-  salaryDeductions   SalaryDeduction[]
-  feedback           Feedback[]
-  driverLicences     DriverLicence[]
-  tripCrew           TripCrew[]
-  maintenanceRecords MaintenanceRecord[]
-  vehicleDocuments   VehicleDocument[]
+  staffProfiles        StaffProfile[]
+  salaryStructures     SalaryStructure[]
+  salaryDeductions     SalaryDeduction[]
+  feedback             Feedback[]
+  subscription         Subscription?
+  subscriptionHistory  SubscriptionHistory[]
+  subscriptionInvoices SubscriptionInvoice[]
+  subscriptionPayments SubscriptionPayment[]
+  withdrawals          Withdrawal[]
+  driverLicences       DriverLicence[]
+  tripCrew             TripCrew[]
+  maintenanceRecords   MaintenanceRecord[]
+  vehicleDocuments     VehicleDocument[]
 
   serviceBlackouts       ServiceBlackout[]
   seatLayouts            SeatLayout[]
@@ -1540,4 +1545,218 @@ model Feedback {
 
   @@index([tenantId, status, createdAt(sort: Desc)])
   @@map("feedback")
+}
+
+// ---------------------------------------------------------------------------------------------
+// Subscriptions: plans and their prices (platform-owned), each company's subscription, its
+// invoices and payments (paid to the platform's own Monime space, never a company's), and
+// withdrawals (the platform's subscription revenue, or one company's own business funds).
+// Money is whole minor units. Prices, invoices, payments and withdrawals are never deleted.
+
+enum PlanStatus {
+  ACTIVE
+  INACTIVE
+  ARCHIVED
+}
+
+enum BillingInterval {
+  MONTHLY
+  ANNUAL
+}
+
+enum SubscriptionStatus {
+  TRIALING
+  ACTIVE
+  PAST_DUE
+  SUSPENDED
+  EXPIRED
+  CANCELLED
+}
+
+enum InvoiceStatus {
+  OPEN
+  PAID
+  VOID
+}
+
+enum SubPaymentStatus {
+  PENDING
+  SUCCEEDED
+  FAILED
+}
+
+enum WithdrawalScope {
+  PLATFORM
+  TENANT
+}
+
+enum WithdrawalStatus {
+  REQUESTED
+  COMPLETED
+  FAILED
+  CANCELLED
+}
+
+model Plan {
+  id           String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  code         String     @unique
+  name         String
+  description  String?
+  currency     String     @default("SLE")
+  status       PlanStatus @default(ACTIVE)
+  /// Offered on the company's plan list. A hidden active plan can still be assigned by the platform.
+  visible      Boolean    @default(true)
+  maxUsers     Int        @map("max_users")
+  /// Terminals (the transport counterpart of a branch).
+  maxLocations Int        @map("max_locations")
+  maxVehicles  Int        @map("max_vehicles")
+  trialDays    Int        @default(14) @map("trial_days")
+  /// Feature keys switched on by this plan (see the entitlement service).
+  features     String[]
+  createdAt    DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime   @updatedAt @map("updated_at") @db.Timestamptz(6)
+  archivedAt   DateTime?  @map("archived_at") @db.Timestamptz(6)
+
+  prices        PlanPrice[]
+  subscriptions Subscription[]
+  invoices      SubscriptionInvoice[]
+
+  @@map("plans")
+}
+
+/// Append-only price history: the price in force is the newest row whose effective date has come.
+model PlanPrice {
+  id            String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  planId        String          @map("plan_id") @db.Uuid
+  interval      BillingInterval
+  amountMinor   Int             @map("amount_minor")
+  currency      String
+  effectiveFrom DateTime        @map("effective_from") @db.Timestamptz(6)
+  previousMinor Int?            @map("previous_minor")
+  reason        String?
+  createdBy     String?         @map("created_by") @db.Uuid
+  createdAt     DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  plan Plan @relation(fields: [planId], references: [id])
+
+  @@index([planId, interval, effectiveFrom(sort: Desc)])
+  @@map("plan_prices")
+}
+
+model Subscription {
+  tenantId           String             @id @map("tenant_id") @db.Uuid
+  planId             String             @map("plan_id") @db.Uuid
+  interval           BillingInterval
+  status             SubscriptionStatus
+  /// The price this company agreed to: it only changes at a renewal, never in the middle of a period.
+  priceMinor         Int                @map("price_minor")
+  currency           String
+  trialEndsAt        DateTime?          @map("trial_ends_at") @db.Timestamptz(6)
+  currentPeriodStart DateTime?          @map("current_period_start") @db.Timestamptz(6)
+  currentPeriodEnd   DateTime?          @map("current_period_end") @db.Timestamptz(6)
+  /// A downgrade chosen now takes effect at the end of the period.
+  scheduledPlanId    String?            @map("scheduled_plan_id") @db.Uuid
+  scheduledInterval  BillingInterval?   @map("scheduled_interval")
+  createdAt          DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime           @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  plan   Plan   @relation(fields: [planId], references: [id])
+
+  @@index([status, currentPeriodEnd])
+  @@index([planId])
+  @@map("subscriptions")
+}
+
+model SubscriptionHistory {
+  id          String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId    String              @map("tenant_id") @db.Uuid
+  event       String
+  fromPlanId  String?             @map("from_plan_id") @db.Uuid
+  toPlanId    String?             @map("to_plan_id") @db.Uuid
+  fromStatus  SubscriptionStatus? @map("from_status")
+  toStatus    SubscriptionStatus? @map("to_status")
+  actorUserId String?             @map("actor_user_id") @db.Uuid
+  note        String?
+  createdAt   DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, createdAt(sort: Desc)])
+  @@map("subscription_history")
+}
+
+model SubscriptionInvoice {
+  id          String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId    String          @map("tenant_id") @db.Uuid
+  planId      String          @map("plan_id") @db.Uuid
+  number      String          @unique
+  /// RENEWAL (a new period), UPGRADE (the difference for a better plan), or TRIAL_END (the first period).
+  kind        String
+  interval    BillingInterval
+  periodStart DateTime        @map("period_start") @db.Timestamptz(6)
+  periodEnd   DateTime        @map("period_end") @db.Timestamptz(6)
+  amountMinor Int             @map("amount_minor")
+  currency    String
+  status      InvoiceStatus   @default(OPEN)
+  dueAt       DateTime        @map("due_at") @db.Timestamptz(6)
+  paidAt      DateTime?       @map("paid_at") @db.Timestamptz(6)
+  createdAt   DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  tenant   Tenant                @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  plan     Plan                  @relation(fields: [planId], references: [id])
+  payments SubscriptionPayment[]
+
+  @@index([tenantId, status])
+  @@map("subscription_invoices")
+}
+
+model SubscriptionPayment {
+  id                String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId          String           @map("tenant_id") @db.Uuid
+  invoiceId         String           @map("invoice_id") @db.Uuid
+  amountMinor       Int              @map("amount_minor")
+  currency          String
+  status            SubPaymentStatus @default(PENDING)
+  provider          String           @default("MONIME")
+  providerSessionId String?          @map("provider_session_id")
+  redirectUrl       String?          @map("redirect_url")
+  /// Our reference, echoed by Monime so a webhook can be matched to this payment.
+  reference         String           @unique
+  lastError         String?          @map("last_error")
+  confirmedAt       DateTime?        @map("confirmed_at") @db.Timestamptz(6)
+  createdAt         DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  tenant  Tenant              @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  invoice SubscriptionInvoice @relation(fields: [invoiceId], references: [id])
+
+  @@index([tenantId, createdAt(sort: Desc)])
+  @@index([status, createdAt(sort: Desc)])
+  @@map("subscription_payments")
+}
+
+model Withdrawal {
+  id                String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  scope             WithdrawalScope
+  /// The company, for its own funds; null for the platform's subscription revenue.
+  tenantId          String?          @map("tenant_id") @db.Uuid
+  amountMinor       Int              @map("amount_minor")
+  currency          String
+  status            WithdrawalStatus @default(REQUESTED)
+  destination       Json
+  reference         String           @unique
+  idempotencyKey    String           @map("idempotency_key")
+  /// The payout reference from outside the system, recorded when a finance officer completes it.
+  externalReference String?          @map("external_reference")
+  note              String?
+  requestedBy       String           @map("requested_by") @db.Uuid
+  processedBy       String?          @map("processed_by") @db.Uuid
+  processedAt       DateTime?        @map("processed_at") @db.Timestamptz(6)
+  createdAt         DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  tenant Tenant? @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([scope, tenantId, idempotencyKey])
+  @@index([scope, tenantId, status])
+  @@map("withdrawals")
 }

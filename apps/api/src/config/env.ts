@@ -26,6 +26,11 @@ const baseSchema = z.object({
   REDIS_URL: z.string().min(1).optional(),
   SESSION_SECRET: z.string().min(32).optional(),
   PAYMENTS_SANDBOX: bool,
+  // The platform's OWN Monime space, where subscription payments are received. A company's business
+  // money uses that company's own credentials and never passes through here.
+  PLATFORM_MONIME_SPACE_ID: z.string().min(1).optional(),
+  PLATFORM_MONIME_TOKEN: z.string().min(1).optional(),
+  PLATFORM_MONIME_WEBHOOK_SECRET: z.string().min(8).optional(),
   // Monime REST base URL (override only for a mock/proxy).
   MONIME_API_BASE: z.url().default('https://api.monime.io/v1'),
   // Multiplies auth rate limits. Exists so test suites that create many users are not throttled;

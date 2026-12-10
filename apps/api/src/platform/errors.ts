@@ -13,6 +13,12 @@ export type ErrorCode =
   | 'PASSWORD_CHANGE_REQUIRED'
   | 'WRONG_SIGN_IN_PAGE'
   | 'ROLE_NOT_ACTIVE'
+  | 'SUBSCRIPTION_REQUIRED'
+  | 'FEATURE_NOT_IN_PLAN'
+  | 'PLAN_LIMIT_REACHED'
+  | 'TENANT_SUSPENDED'
+  | 'TENANT_DELETED'
+  | 'TENANT_INACTIVE'
   | 'INTERNAL_ERROR';
 
 export class AppError extends Error {

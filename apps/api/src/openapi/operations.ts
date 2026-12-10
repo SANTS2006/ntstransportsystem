@@ -21,6 +21,7 @@ import { requestSchemas as crew } from '../modules/crew/crew.routes.js';
 import { requestSchemas as salary } from '../modules/salary/salary.routes.js';
 import { requestSchemas as inquiry } from '../modules/inquiry/inquiry.routes.js';
 import { requestSchemas as feedbackBodies } from '../modules/inquiry/feedback.routes.js';
+import { requestSchemas as sub } from '../modules/subscription/subscription.routes.js';
 import { requestSchemas as platform } from '../modules/tenants/platform.routes.js';
 import { requestSchemas as branding } from '../modules/branding/branding.routes.js';
 import { platformEmailSchema } from '../modules/notifications/platform-email.routes.js';
@@ -700,6 +701,17 @@ export const operations: Record<string, Operation> = {
   'POST /api/v1/platform/tenants/{id}/deactivate': {
     summary: 'Deactivate a company',
     description: 'A reason is required.',
+    tag: 'Platform',
+    access: 'platform',
+    permission: 'SUPER_ADMIN | OPERATIONS',
+    body: platform.reasonSchema,
+    ok: 200,
+  },
+
+  'POST /api/v1/platform/tenants/{id}/restore': {
+    summary: 'Restore a deleted (deactivated) company',
+    description:
+      'The company comes back suspended and must be reactivated on purpose. A reason is required.',
     tag: 'Platform',
     access: 'platform',
     permission: 'SUPER_ADMIN | OPERATIONS',
@@ -1752,6 +1764,200 @@ export const operations: Record<string, Operation> = {
     permission: 'support.manage',
     body: feedbackBodies.handledBody,
     ok: 204,
+  },
+  'GET /api/v1/platform/features': {
+    summary: 'Features a plan can switch on',
+    tag: 'Subscriptions',
+    access: 'platform',
+    ok: 200,
+  },
+  'GET /api/v1/platform/plans': {
+    summary: 'List subscription plans (?archived=1 includes archived)',
+    tag: 'Subscriptions',
+    access: 'platform',
+    ok: 200,
+  },
+  'POST /api/v1/platform/plans': {
+    summary: 'Create a plan with its first prices',
+    tag: 'Subscriptions',
+    access: 'platform',
+    ok: 201,
+    body: sub.planBody,
+  },
+  'GET /api/v1/platform/plans/{id}': {
+    summary: 'A plan with price history, subscribers and revenue',
+    tag: 'Subscriptions',
+    access: 'platform',
+    ok: 200,
+  },
+  'PATCH /api/v1/platform/plans/{id}': {
+    summary: 'Edit a plan (details, limits, features, visibility)',
+    tag: 'Subscriptions',
+    access: 'platform',
+    ok: 200,
+    body: sub.planPatch,
+  },
+  'POST /api/v1/platform/plans/{id}/prices': {
+    summary: 'Add a price version',
+    tag: 'Subscriptions',
+    access: 'platform',
+    ok: 201,
+    body: sub.priceBody,
+    description:
+      'History is kept and issued invoices never change. A rise for paying companies needs confirmation and 30 days of notice; those companies move to the new price at their next renewal.',
+  },
+  'POST /api/v1/platform/plans/{id}/status': {
+    summary: 'Activate, deactivate or archive a plan',
+    tag: 'Subscriptions',
+    access: 'platform',
+    ok: 200,
+    body: sub.statusBody,
+  },
+  'GET /api/v1/platform/plans/{id}/deletion-impact': {
+    summary: 'What deleting a plan would affect',
+    tag: 'Subscriptions',
+    access: 'platform',
+    ok: 200,
+  },
+  'DELETE /api/v1/platform/plans/{id}': {
+    summary: 'Delete a plan that was never used',
+    tag: 'Subscriptions',
+    access: 'platform',
+    ok: 204,
+    description: 'Refused (409) when the plan has subscribers or invoices: archive it instead.',
+  },
+  'POST /api/v1/platform/plans/{id}/migrate': {
+    summary: 'Preview or confirm moving subscribers to another plan',
+    tag: 'Subscriptions',
+    access: 'platform',
+    ok: 200,
+    body: sub.migrateBody,
+    description:
+      'Companies whose use exceeds the new limits are listed and skipped; nothing of theirs is removed.',
+  },
+  'POST /api/v1/platform/tenants/{id}/subscription': {
+    summary: 'Start a subscription (free trial) for an existing company',
+    tag: 'Subscriptions',
+    access: 'platform',
+    ok: 201,
+    body: sub.assignBody,
+  },
+  'GET /api/v1/platform/subscription-payments': {
+    summary: 'Subscription payments from all companies',
+    tag: 'Subscriptions',
+    access: 'platform',
+    ok: 200,
+    paged: true,
+  },
+  'GET /api/v1/platform/finance/summary': {
+    summary: 'Platform subscription revenue and available balance',
+    tag: 'Subscriptions',
+    access: 'platform',
+    ok: 200,
+  },
+  'GET /api/v1/platform/finance/withdrawals': {
+    summary: 'Platform withdrawals',
+    tag: 'Subscriptions',
+    access: 'platform',
+    ok: 200,
+    paged: true,
+  },
+  'POST /api/v1/platform/finance/withdrawals': {
+    summary: 'Request a withdrawal of subscription revenue',
+    tag: 'Subscriptions',
+    access: 'platform',
+    ok: 201,
+    body: sub.withdrawBody,
+    description:
+      'Send an Idempotency-Key header. The amount is reserved at once; the payout is recorded as completed with its external reference.',
+  },
+  'POST /api/v1/platform/finance/withdrawals/{id}/finish': {
+    summary: 'Record the outcome of a platform withdrawal',
+    tag: 'Subscriptions',
+    access: 'platform',
+    ok: 204,
+    body: sub.finishBody,
+  },
+  'GET /api/v1/platform/analytics': {
+    summary: 'Subscription, revenue and usage analytics (?from=&to=)',
+    tag: 'Subscriptions',
+    access: 'platform',
+    ok: 200,
+  },
+  'GET /api/v1/tenants/{tenantId}/billing': {
+    summary: 'The company subscription, usage, invoices and payments',
+    tag: 'Subscriptions',
+    access: T,
+    permission: 'billing.manage',
+    ok: 200,
+  },
+  'GET /api/v1/tenants/{tenantId}/billing/plans': {
+    summary: 'Plans the company can choose',
+    tag: 'Subscriptions',
+    access: T,
+    permission: 'billing.manage',
+    ok: 200,
+  },
+  'POST /api/v1/tenants/{tenantId}/billing/change-plan': {
+    summary: 'Upgrade, downgrade or switch billing interval',
+    tag: 'Subscriptions',
+    access: T,
+    permission: 'billing.manage',
+    ok: 200,
+    body: sub.changePlanBody,
+  },
+  'POST /api/v1/tenants/{tenantId}/billing/invoices/{id}/pay': {
+    summary: 'Start a payment of an invoice',
+    tag: 'Subscriptions',
+    access: T,
+    permission: 'billing.manage',
+    ok: 200,
+  },
+  'POST /api/v1/tenants/{tenantId}/billing/payments/{id}/refresh': {
+    summary: 'Check a payment with the provider',
+    tag: 'Subscriptions',
+    access: T,
+    permission: 'billing.manage',
+    ok: 200,
+  },
+  'GET /api/v1/tenants/{tenantId}/funds': {
+    summary: "The company's own business funds",
+    tag: 'Subscriptions',
+    access: T,
+    permission: 'funds.manage',
+    ok: 200,
+  },
+  'GET /api/v1/tenants/{tenantId}/funds/withdrawals': {
+    summary: "The company's withdrawals",
+    tag: 'Subscriptions',
+    access: T,
+    permission: 'funds.manage',
+    ok: 200,
+    paged: true,
+  },
+  'POST /api/v1/tenants/{tenantId}/funds/withdrawals': {
+    summary: 'Request a withdrawal of the company funds',
+    tag: 'Subscriptions',
+    access: T,
+    permission: 'funds.manage',
+    ok: 201,
+    body: sub.withdrawBody,
+  },
+  'POST /api/v1/tenants/{tenantId}/funds/withdrawals/{id}/finish': {
+    summary: 'Record the outcome of a withdrawal',
+    tag: 'Subscriptions',
+    access: T,
+    permission: 'funds.manage',
+    ok: 204,
+    body: sub.finishBody,
+  },
+  'POST /api/v1/webhooks/monime-platform': {
+    summary: 'Monime webhook for subscription payments',
+    description:
+      'Authenticated only by the Monime-Signature header. A verified event is re-checked with Monime for the exact amount and currency before any subscription is activated.',
+    tag: 'Subscriptions',
+    access: 'public',
+    ok: 200,
   },
   'GET /api/v1/platform/inquiries': {
     summary: 'List website messages and demo requests',

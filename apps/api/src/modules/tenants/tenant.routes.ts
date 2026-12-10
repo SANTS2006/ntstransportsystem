@@ -104,6 +104,9 @@ export function tenantRouter({ db, tenants, members, roles }: TenantRouterDeps):
       res.json({
         role: { key: s.roleKey },
         tenantStatus: s.tenantStatus,
+        subscription: s.subscription
+          ? { status: s.subscription.status, blocked: s.subscription.blocked }
+          : null,
         permissions: [...s.permissions].sort(),
       });
     },

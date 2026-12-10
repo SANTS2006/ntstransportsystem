@@ -1,3 +1,4 @@
+import { assertWithinLimit } from '../subscription/entitlements.js';
 import { withDb, type Db, type Tx } from '../../platform/db.js';
 import { mapDbErrors } from '../../platform/db-errors.js';
 import { AppError } from '../../platform/errors.js';
@@ -85,6 +86,7 @@ export class FleetService {
           if (input.seatLayoutId) {
             await assertLayoutMatches(tx, s.tenantId, input.seatLayoutId, input.seatingCapacity);
           }
+          await assertWithinLimit(tx, s.tenantId, 'vehicles');
           const v = await tx.vehicle.create({
             data: {
               tenantId: s.tenantId,

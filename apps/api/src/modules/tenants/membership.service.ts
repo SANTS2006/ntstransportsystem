@@ -6,6 +6,7 @@ import { writeAudit } from '../audit/audit.js';
 import type { Mailer } from '../notifications/mailer.js';
 import { defaultAdminPassword } from './admin-password.js';
 import { assertCanGrant } from './delegation.js';
+import { assertWithinLimit } from '../subscription/entitlements.js';
 import type { TenantScope } from './tenant.guards.js';
 
 export class MembershipService {
@@ -242,6 +243,7 @@ export class MembershipService {
           })
         ).id;
       }
+      await assertWithinLimit(tx, s.tenantId, 'users');
       await tx.membership.upsert({
         where: { tenantId_userId: { tenantId: s.tenantId, userId } },
         update: { roleId: role.id, status: 'ACTIVE' },

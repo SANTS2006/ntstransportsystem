@@ -9,6 +9,7 @@ import type { Page } from '../catalog/catalog.service.js';
 import type { Mailer, MailTemplate } from '../notifications/mailer.js';
 import { inboxLink, inboxText } from '../notifications/inbox-text.js';
 import { assertCanGrant } from '../tenants/delegation.js';
+import { assertWithinLimit } from '../subscription/entitlements.js';
 import type { TenantScope } from '../tenants/tenant.guards.js';
 import { parseStoredFields, validateAnswers, type FormField } from './form-fields.js';
 
@@ -687,6 +688,7 @@ export class RecruitmentService {
               },
             },
           });
+          await assertWithinLimit(tx, s.tenantId, 'users');
           await tx.membership.upsert({
             where: { tenantId_userId: { tenantId: s.tenantId, userId: a.userId } },
             update: { roleId: role.id, status: 'ACTIVE', passengerMode: false },

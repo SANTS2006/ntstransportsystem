@@ -1,3 +1,4 @@
+import { startSubscription } from '../subscription/subscription.service.js';
 import { randomUUID } from 'node:crypto';
 import { DEFAULT_TENANT_ROLES } from '@nts/shared';
 import type { TenantStatus } from '../../generated/prisma/enums.js';
@@ -15,6 +16,9 @@ export interface RegisterInput {
   defaultCurrency: string;
   /** The first administrator, who gets the company's owner role. Recorded in the audit trail. */
   adminEmail: string;
+  /** The plan to start a free trial on; omitted, the first available plan is used. */
+  planId?: string | undefined;
+  interval?: 'MONTHLY' | 'ANNUAL' | undefined;
   primaryColor?: string | null | undefined;
   accentColor?: string | null | undefined;
 }
@@ -33,6 +37,8 @@ export const TENANT_TRANSITIONS = {
   suspend: { from: ['ACTIVE'], to: 'SUSPENDED' },
   reactivate: { from: ['SUSPENDED'], to: 'ACTIVE' },
   deactivate: { from: ['ACTIVE', 'SUSPENDED'], to: 'DEACTIVATED' },
+  /** A deleted company comes back suspended; it must be reactivated on purpose. */
+  restore: { from: ['DEACTIVATED'], to: 'SUSPENDED' },
 } as const;
 export type TenantAction = keyof typeof TENANT_TRANSITIONS;
 
@@ -90,6 +96,13 @@ export class TenantService {
         },
       });
       const ownerRoleId = await TenantService.seedRoles(tx, tenant.id);
+      // Every new company starts a free trial of the chosen plan (once: one subscription per company).
+      await startSubscription(tx, {
+        tenantId: tenant.id,
+        planId: input.planId,
+        interval: input.interval,
+        actorUserId,
+      });
       if (input.primaryColor || input.accentColor) {
         await tx.tenantBranding.create({
           data: {

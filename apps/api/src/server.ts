@@ -9,6 +9,8 @@ import { createLogger } from './platform/logger.js';
 import { createRedis, redisRateLimitStores } from './platform/redis.js';
 import { BrevoSms, DevLogSms, TwilioSms, type SmsSender } from './platform/sms.js';
 import { startWorkers } from './workers.js';
+import { buildSubscriptionServices } from './modules/subscription/factory.js';
+import { MonimeGateway } from './modules/payment/gateway.js';
 
 const env = loadEnv();
 const logger = createLogger(env);
@@ -92,6 +94,12 @@ const stopWorkers = db
       mailer: new BrandedMailer(buildMailer(), db, env.APP_URL),
       appUrl: env.APP_URL,
       logger,
+      subscriptions: buildSubscriptionServices(
+        db,
+        new MonimeGateway(env.MONIME_API_BASE),
+        undefined,
+        env,
+      ).subs,
     })
   : () => undefined;
 

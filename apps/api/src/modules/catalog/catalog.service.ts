@@ -1,3 +1,4 @@
+import { assertWithinLimit } from '../subscription/entitlements.js';
 import { withDb, type Db, type Tx } from '../../platform/db.js';
 import { mapDbErrors } from '../../platform/db-errors.js';
 import { AppError } from '../../platform/errors.js';
@@ -87,6 +88,7 @@ export class CatalogService {
     return mapDbErrors(
       () =>
         withDb(this.db, ctxOf(s), async (tx) => {
+          if (input.kind === 'TERMINAL') await assertWithinLimit(tx, s.tenantId, 'locations');
           const loc = await tx.location.create({
             data: {
               tenantId: s.tenantId,

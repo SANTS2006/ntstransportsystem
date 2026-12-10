@@ -5,6 +5,12 @@ import { withDb, type Db } from '../../platform/db.js';
 import { AppError } from '../../platform/errors.js';
 import type { TenantPrincipal } from '../authorization/policy.js';
 import { writeAudit } from '../audit/audit.js';
+import {
+  BILLING_EXEMPT,
+  FEATURE_OF_PERMISSION,
+  effectiveStatus,
+  isBlocked,
+} from '../subscription/entitlements.js';
 
 type TenantStatus = 'PENDING' | 'ACTIVE' | 'REJECTED' | 'SUSPENDED' | 'DEACTIVATED';
 type PlatformRole = 'SUPER_ADMIN' | 'OPERATIONS' | 'FINANCE' | 'SUPPORT' | 'SECURITY_AUDIT';
@@ -13,6 +19,12 @@ export interface TenantScope extends TenantPrincipal {
   roleKey: string;
   roleId: string;
   tenantStatus: TenantStatus;
+  /** The company's subscription as of this request; null for companies that predate plans. */
+  subscription: {
+    status: string;
+    blocked: boolean;
+    features: ReadonlySet<string>;
+  } | null;
 }
 
 export interface PlatformScope {
@@ -54,7 +66,12 @@ export function tenantScope(
     const membership = await withDb(db, { userId, tenantId }, (tx) =>
       tx.membership.findFirst({
         where: { tenantId, userId, status: 'ACTIVE' },
-        include: { role: { include: { permissions: true } }, tenant: true },
+        include: {
+          role: { include: { permissions: true } },
+          tenant: {
+            include: { subscription: { include: { plan: { select: { features: true } } } } },
+          },
+        },
       }),
     );
     if (!membership) return next(AppError.notFound());
@@ -69,7 +86,14 @@ export function tenantScope(
       );
     }
     if (!allowed.includes(membership.tenant.status)) {
-      return next(AppError.forbidden('This company is not currently active'));
+      const st = membership.tenant.status;
+      return next(
+        st === 'SUSPENDED'
+          ? new AppError(403, 'TENANT_SUSPENDED', 'This company is temporarily unavailable')
+          : st === 'DEACTIVATED'
+            ? new AppError(403, 'TENANT_DELETED', 'This company is no longer available')
+            : new AppError(403, 'TENANT_INACTIVE', 'This company is not currently active'),
+      );
     }
     req.tenant = {
       userId,
@@ -77,6 +101,13 @@ export function tenantScope(
       roleKey: membership.role.key,
       roleId: membership.role.id,
       tenantStatus: membership.tenant.status,
+      subscription: membership.tenant.subscription
+        ? (() => {
+            const sub = membership.tenant.subscription;
+            const status = effectiveStatus(sub);
+            return { status, blocked: isBlocked(status), features: new Set(sub.plan.features) };
+          })()
+        : null,
       permissions: new Set(
         membership.role.permissions.map((p) => p.permission).filter(isPermission),
       ),
@@ -96,6 +127,33 @@ export const requireTenantPermission =
     if (!req.tenant.permissions.has(permission)) {
       await onDenied?.(req, permission);
       return next(AppError.forbidden());
+    }
+    const sub = req.tenant.subscription;
+    if (sub) {
+      // A trial that ended or an unpaid subscription pauses everything except paying.
+      if (sub.blocked && !BILLING_EXEMPT.includes(permission)) {
+        return next(
+          new AppError(
+            402,
+            'SUBSCRIPTION_REQUIRED',
+            'Your subscription is not active. Open Billing to pay and continue.',
+            { status: sub.status },
+          ),
+        );
+      }
+      const feature = FEATURE_OF_PERMISSION[permission];
+      if (feature && !sub.features.has(feature)) {
+        return next(
+          new AppError(
+            403,
+            'FEATURE_NOT_IN_PLAN',
+            'This feature is not part of your plan. Upgrade to use it.',
+            {
+              feature,
+            },
+          ),
+        );
+      }
     }
     next();
   };

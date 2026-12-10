@@ -30,7 +30,7 @@ const reasonSchema = z.object({ reason: z.string().trim().min(3).max(300) }).str
 const optionalReason = z.object({ reason: z.string().trim().max(300).optional() }).strict();
 
 /** Actions that must carry a recorded justification. */
-const REASON_REQUIRED: readonly TenantAction[] = ['reject', 'suspend', 'deactivate'];
+const REASON_REQUIRED: readonly TenantAction[] = ['reject', 'suspend', 'deactivate', 'restore'];
 
 const currency = z
   .string()
@@ -60,6 +60,8 @@ const registerSchema = z
     defaultCurrency: currency.default('SLE'),
     adminName: z.string().trim().min(2).max(100),
     adminEmail: z.string().trim().toLowerCase().pipe(z.email().max(254)),
+    planId: z.uuid().optional(),
+    interval: z.enum(['MONTHLY', 'ANNUAL']).optional(),
     primaryColor: colour.optional(),
     accentColor: colour.optional(),
   })

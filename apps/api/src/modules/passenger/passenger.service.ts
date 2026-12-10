@@ -33,6 +33,7 @@ export class PassengerService {
       roleKey: 'passenger',
       roleId: '',
       tenantStatus: 'ACTIVE',
+      subscription: null,
     };
   }
 
@@ -44,6 +45,18 @@ export class PassengerService {
       route: { status: 'PUBLISHED' as const, fares: { some: { active: true } } },
       tenant: {
         status: 'ACTIVE' as const,
+        // A company whose trial or paid period has ended is not selling online.
+        AND: [
+          {
+            OR: [
+              { subscription: { is: null } },
+              {
+                subscription: { is: { status: 'ACTIVE' as const, currentPeriodEnd: { gt: now } } },
+              },
+              { subscription: { is: { status: 'TRIALING' as const, trialEndsAt: { gt: now } } } },
+            ],
+          },
+        ],
         // Bookable online when the company takes Monime payments or publishes a QMoney number.
         OR: [
           { paymentSettings: { is: { enabled: true } } },

@@ -96,9 +96,11 @@ describe.skipIf(!TEST_DB_URL)('plans, subscriptions, limits and platform money (
       (p: { interval: string }) => p.interval === 'MONTHLY',
     );
     expect(monthly.length).toBe(2);
-    expect(monthly.map((p: { amountMinor: number }) => p.amountMinor).sort()).toEqual([
-      80_000, 100_000,
-    ]);
+    expect(
+      monthly
+        .map((p: { amountMinor: number }) => p.amountMinor)
+        .sort((a: number, b: number) => a - b),
+    ).toEqual([80_000, 100_000]);
   });
 
   it('deletes an unused plan but protects one with subscribers (archive instead)', async () => {

@@ -66,6 +66,7 @@ import { PlatformAuditService } from './modules/audit/platform-audit.service.js'
 import { BrandingService } from './modules/branding/branding.service.js';
 import { brandingRouter } from './modules/branding/branding.routes.js';
 import { BackupService } from './modules/backup/backup.service.js';
+import { dataRouter } from './modules/data/data.routes.js';
 import { backupRouter } from './modules/backup/backup.routes.js';
 import { platformEmailRouter } from './modules/notifications/platform-email.routes.js';
 import { passengerRoleGuard } from './modules/tenants/tenant.guards.js';
@@ -246,6 +247,7 @@ export function createApp({
     v1.use(brandingRouter(db, new BrandingService(db)));
     v1.use(platformEmailRouter(db, mailer));
     v1.use(backupRouter(db, new BackupService(db)));
+    v1.use(dataRouter(db));
     v1.use(
       '/platform',
       platformRouter(

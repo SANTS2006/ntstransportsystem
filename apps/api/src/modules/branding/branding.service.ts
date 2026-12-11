@@ -48,6 +48,7 @@ export const RESERVED_SLUGS = new Set([
   'api',
   'c',
   'platform',
+  'billing',
   'platform-admin',
   'platform-admin-login',
   'privacy-policy',

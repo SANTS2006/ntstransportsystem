@@ -70,6 +70,9 @@ const AnalyticsPage = lazy(() =>
 const BillingPage = lazy(() =>
   import('./pages/company/BillingPages').then((m) => ({ default: m.BillingPage })),
 );
+const BillingReturnPage = lazy(() =>
+  import('./pages/company/BillingPages').then((m) => ({ default: m.BillingReturnPage })),
+);
 const FundsPage = lazy(() =>
   import('./pages/company/BillingPages').then((m) => ({ default: m.FundsPage })),
 );
@@ -153,6 +156,9 @@ const PlatformOverviewPage = lazy(() =>
 );
 const PlatformEmailPage = lazy(() =>
   import('./pages/platform/PlatformEmailPage').then((m) => ({ default: m.PlatformEmailPage })),
+);
+const DataPage = lazy(() =>
+  import('./pages/platform/DataPage').then((m) => ({ default: m.DataPage })),
 );
 const PlatformBackupPage = lazy(() =>
   import('./pages/platform/PlatformBackupPage').then((m) => ({ default: m.PlatformBackupPage })),
@@ -261,6 +267,10 @@ export const router = createBrowserRouter([
       { path: '/reset-password-phone', element: s(<ResetPhonePasswordPage />) },
     ],
   },
+  {
+    path: '/billing/return',
+    element: <RequireAuth>{s(<BillingReturnPage />)}</RequireAuth>,
+  },
   // Old addresses lead to the same page under the company's web address.
   {
     path: '/app/*',
@@ -366,6 +376,7 @@ export const router = createBrowserRouter([
       { path: 'security', element: s(<SecurityPage />) },
       { path: 'email', element: s(<PlatformEmailPage />) },
       { path: 'backup', element: s(<PlatformBackupPage />) },
+      { path: 'data', element: s(<DataPage />) },
       { path: 'maintenance', element: s(<PlatformMaintenancePage />) },
     ],
   },

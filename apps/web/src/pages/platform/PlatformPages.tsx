@@ -1,3 +1,4 @@
+import { platformCan } from '@nts/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   Bell,
@@ -6,6 +7,7 @@ import {
   Layers,
   LineChart,
   Inbox,
+  Database,
   DatabaseBackup,
   LayoutDashboard,
   Mail,
@@ -67,6 +69,9 @@ export function PlatformLayout() {
         { to: '/platform/feedback', label: 'Feedback', icon: Star, group: 'Platform' },
         { to: '/platform/email', label: 'Email', icon: Mail, group: 'Platform' },
         { to: '/platform/audit', label: 'Audit log', icon: ScrollText, group: 'Platform' },
+        ...(platformCan(user.platformRoles, 'data.read')
+          ? [{ to: '/platform/data', label: 'Data management', icon: Database, group: 'Platform' }]
+          : []),
         ...(user.platformRoles.includes('SUPER_ADMIN')
           ? [{ to: '/platform/backup', label: 'Backup', icon: DatabaseBackup, group: 'Platform' }]
           : []),

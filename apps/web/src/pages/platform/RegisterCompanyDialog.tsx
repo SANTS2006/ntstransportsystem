@@ -1,4 +1,4 @@
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { Mail, Store } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { ErrorAlert } from '../../components/ui/Alert';
@@ -11,7 +11,18 @@ import { checkIdentifier } from '../../lib/identifier';
 import { isHexColor } from '../../lib/theme';
 
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
-const RESERVED = ['app', 'api', 'c', 'platform', 'login', 'register', 'trips', 'jobs', 'pay'];
+const RESERVED = [
+  'app',
+  'api',
+  'c',
+  'platform',
+  'login',
+  'register',
+  'trips',
+  'jobs',
+  'pay',
+  'billing',
+];
 
 const slugFrom = (name: string) =>
   name
@@ -30,6 +41,8 @@ interface Form {
   defaultCurrency: string;
   primaryColor: string;
   accentColor: string;
+  planId: string;
+  interval: string;
 }
 const EMPTY: Form = {
   name: '',
@@ -40,6 +53,8 @@ const EMPTY: Form = {
   defaultCurrency: 'SLE',
   primaryColor: '#0075df',
   accentColor: '#fc8b01',
+  planId: '',
+  interval: 'MONTHLY',
 };
 
 /** The platform team's form for putting a new company on the system. */
@@ -55,12 +70,22 @@ export function RegisterCompanyDialog({
   const [f, setF] = useState<Form>(EMPTY);
   const [slugTouched, setSlugTouched] = useState(false);
   const [logo, setLogo] = useState<File | null>(null);
+  const plans = useQuery({
+    queryKey: ['platform', 'plans', false],
+    enabled: open,
+    queryFn: ({ signal }) =>
+      api<{ plans: { id: string; name: string; status: string }[] }>('/platform/plans', { signal }),
+  });
   const [errors, setErrors] = useState<Partial<Record<keyof Form, string>>>({});
   const register = useMutation({
     mutationFn: async () => {
       const made = await api<{ id: string; adminEmail: string; adminAccountCreated: boolean }>(
         '/platform/tenants',
-        { method: 'POST', body: f },
+        {
+          method: 'POST',
+          body: (({ planId, interval, ...rest }) =>
+            planId ? { ...rest, planId, interval } : rest)(f),
+        },
       );
       let logoFailed = false;
       if (logo) {
@@ -204,6 +229,43 @@ export function RegisterCompanyDialog({
               {errors[key] && <p className="mt-1 text-xs text-red-700">{errors[key]}</p>}
             </div>
           ))}
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label htmlFor="rc-plan" className="mb-1 block text-sm font-medium">
+              Subscription plan
+            </label>
+            <select
+              id="rc-plan"
+              value={f.planId}
+              onChange={(e) => set({ planId: e.target.value })}
+              className="min-h-11 w-full rounded-lg border border-slate-300 bg-white px-2 text-sm dark:border-slate-600 dark:bg-slate-900"
+            >
+              <option value="">No plan (unrestricted)</option>
+              {plans.data?.plans
+                .filter((p) => p.status === 'ACTIVE')
+                .map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.name}
+                  </option>
+                ))}
+            </select>
+          </div>
+          <div>
+            <label htmlFor="rc-int" className="mb-1 block text-sm font-medium">
+              Billing
+            </label>
+            <select
+              id="rc-int"
+              value={f.interval}
+              disabled={!f.planId}
+              onChange={(e) => set({ interval: e.target.value })}
+              className="min-h-11 w-full rounded-lg border border-slate-300 bg-white px-2 text-sm dark:border-slate-600 dark:bg-slate-900"
+            >
+              <option value="MONTHLY">Monthly</option>
+              <option value="ANNUAL">Annual</option>
+            </select>
+          </div>
         </div>
         <div>
           <p className="mb-1 text-sm font-medium">Logo (optional)</p>

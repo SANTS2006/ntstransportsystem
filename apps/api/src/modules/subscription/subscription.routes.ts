@@ -1,3 +1,4 @@
+import { rolesWith } from '@nts/shared';
 import type { Request, Router as ExpressRouter } from 'express';
 import rateLimit from 'express-rate-limit';
 import { z } from 'zod';
@@ -145,9 +146,12 @@ export function subscriptionRouter({
   };
 
   // Who may do what on the platform side. Finance and plan management are separate duties.
-  const readGuard = platformGuard(db, ['SUPER_ADMIN', 'OPERATIONS', 'FINANCE', 'SUPPORT']);
-  const planGuard = platformGuard(db, ['SUPER_ADMIN', 'OPERATIONS']);
-  const financeGuard = platformGuard(db, ['SUPER_ADMIN', 'FINANCE']);
+  const readGuard = platformGuard(db, rolesWith('plans.read'));
+  const planGuard = platformGuard(db, rolesWith('plans.manage'));
+  const paymentsGuard = platformGuard(db, rolesWith('payments.read'));
+  const analyticsGuard = platformGuard(db, rolesWith('analytics.read'));
+  const assignGuard = platformGuard(db, rolesWith('subscriptions.assign'));
+  const financeGuard = platformGuard(db, rolesWith('finance.manage'));
 
   const r = Router();
 
@@ -198,7 +202,7 @@ export function subscriptionRouter({
       await plans.migrate(actor(req), uuidParam(req, 'id'), migrateBody.parse(req.body), req.id),
     );
   });
-  r.post('/platform/tenants/:id/subscription', requireAuth, planGuard, async (req, res) => {
+  r.post('/platform/tenants/:id/subscription', requireAuth, assignGuard, async (req, res) => {
     res
       .status(201)
       .json(
@@ -207,7 +211,7 @@ export function subscriptionRouter({
   });
 
   // ---- Platform: money -----------------------------------------------------------------------------------
-  r.get('/platform/subscription-payments', requireAuth, readGuard, async (req, res) => {
+  r.get('/platform/subscription-payments', requireAuth, paymentsGuard, async (req, res) => {
     const q = z
       .object({
         status: z.enum(['PENDING', 'SUCCEEDED', 'FAILED']).optional(),
@@ -274,7 +278,7 @@ export function subscriptionRouter({
       res.status(204).end();
     },
   );
-  r.get('/platform/analytics', requireAuth, readGuard, async (req, res) => {
+  r.get('/platform/analytics', requireAuth, analyticsGuard, async (req, res) => {
     const q = rangeQuery.parse(req.query);
     const to = q.to ? new Date(`${q.to}T23:59:59Z`) : new Date();
     const from = q.from

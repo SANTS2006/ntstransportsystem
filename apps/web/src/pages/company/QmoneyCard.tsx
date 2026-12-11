@@ -1,3 +1,4 @@
+import { PhoneInput } from '../../components/ui/PhoneInput';
 import { formatPhone, normalizePhone } from '@nts/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -59,10 +60,8 @@ export function QmoneyCard({ tenantId }: { tenantId: string }) {
             if (valid) save.mutate({ number: shownNumber, accountName: shownName.trim() || null });
           }}
         >
-          <Field
+          <PhoneInput
             label="Your QMoney number"
-            type="tel"
-            inputMode="tel"
             value={shownNumber}
             hint={
               q.data.number
@@ -70,7 +69,7 @@ export function QmoneyCard({ tenantId }: { tenantId: string }) {
                 : 'The number passengers send money to, like 033 123 456'
             }
             error={shownNumber && !valid ? 'Enter a valid phone number' : undefined}
-            onChange={(e) => setNumber(e.target.value)}
+            onChange={(p) => setNumber(p)}
           />
           <Field
             label="Name on the account (shown to passengers)"

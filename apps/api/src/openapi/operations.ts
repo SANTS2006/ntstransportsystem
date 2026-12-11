@@ -1878,6 +1878,21 @@ export const operations: Record<string, Operation> = {
     ok: 204,
     body: sub.finishBody,
   },
+  'GET /api/v1/platform/data/overview': {
+    summary: 'How many records each company holds, by table',
+    tag: 'Platform',
+    access: 'platform',
+    permission: 'data.read',
+    ok: 200,
+  },
+  'GET /api/v1/platform/data/tenants/{id}/export': {
+    summary: "Download one company's records as JSON (secrets removed)",
+    description: 'Read-only; changes nothing. Audited.',
+    tag: 'Platform',
+    access: 'platform',
+    permission: 'data.export',
+    ok: 200,
+  },
   'GET /api/v1/platform/analytics': {
     summary: 'Subscription, revenue and usage analytics (?from=&to=)',
     tag: 'Subscriptions',

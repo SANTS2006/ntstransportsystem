@@ -1,3 +1,4 @@
+import { PhoneInput } from '../../components/ui/PhoneInput';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { DEFAULT_TENANT_ROLES } from '@nts/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -127,13 +128,11 @@ export function AddStaffButton({ onAdded }: { onAdded: () => Promise<unknown> })
           error={errors.email?.message}
           {...form.register('email')}
         />
-        <Field
+        <PhoneInput
           label="Phone number"
-          type="tel"
-          autoComplete="off"
-          placeholder="+232 76 123456"
+          value={form.watch('phone')}
           error={errors.phone?.message}
-          {...form.register('phone')}
+          onChange={(p) => form.setValue('phone', p, { shouldValidate: true })}
         />
         <div className="sm:col-span-2">
           <label htmlFor="staff-role" className="mb-1 block text-sm font-semibold">

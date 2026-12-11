@@ -11,7 +11,18 @@ import { isHexColor } from '../../lib/theme';
 import type { TenantRow } from './CompaniesTable';
 
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
-const RESERVED = ['app', 'api', 'c', 'platform', 'login', 'register', 'trips', 'jobs', 'pay'];
+const RESERVED = [
+  'app',
+  'api',
+  'c',
+  'platform',
+  'login',
+  'register',
+  'trips',
+  'jobs',
+  'pay',
+  'billing',
+];
 
 interface Form {
   name: string;

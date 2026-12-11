@@ -1,3 +1,4 @@
+import { PhoneInput } from '../ui/PhoneInput';
 import { useRef } from 'react';
 import { fileProblem } from '../files/FileControls';
 import { Field } from '../ui/Field';
@@ -107,13 +108,12 @@ export function ApplicationFields({
             );
           case 'phone':
             return (
-              <Field
+              <PhoneInput
                 key={f.id}
                 label={label}
                 hint={f.help}
-                type="tel"
                 value={typeof v === 'string' ? v : ''}
-                onChange={(e) => onAnswer(f.id, e.target.value)}
+                onChange={(p) => onAnswer(f.id, p)}
               />
             );
           case 'textarea':

@@ -1,5 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
+import { Navigate, useSearchParams } from 'react-router';
+import { useAuth } from '../../auth/AuthProvider';
 import { Withdrawals } from '../../components/finance/Withdrawals';
 import { Alert, ErrorAlert } from '../../components/ui/Alert';
 import { Button } from '../../components/ui/Button';
@@ -165,8 +167,16 @@ export function BillingPage() {
     },
     onError: (e) => toast(errMsg(e), 'error'),
   });
+  const [params] = useSearchParams();
+  const returned = params.get('result');
   const b = q.data;
   const sub = b?.subscription;
+  const pendingId = b?.payments.find((p) => p.status === 'PENDING')?.id;
+  const [checked, setChecked] = useState(false);
+  if (returned === 'success' && pendingId && !checked && !check.isPending) {
+    setChecked(true);
+    check.mutate(pendingId);
+  }
   return (
     <div className="w-full space-y-5">
       <h1 className="text-2xl font-semibold">Billing and subscription</h1>
@@ -329,6 +339,15 @@ export function BillingPage() {
       )}
     </div>
   );
+}
+
+/** Where Monime sends the payer back: on to the company's billing page, which confirms the payment. */
+export function BillingReturnPage() {
+  const { user } = useAuth();
+  const [params] = useSearchParams();
+  const slug = user?.homeCompany?.slug;
+  if (!slug) return <Navigate to="/" replace />;
+  return <Navigate to={`/${slug}/billing?result=${params.get('result') ?? ''}`} replace />;
 }
 
 /** A company's own business money (online ticket payments received in its own Monime account). */

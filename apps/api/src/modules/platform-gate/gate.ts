@@ -1,6 +1,6 @@
 import { createHash, createHmac, randomInt } from 'node:crypto';
 import type { Request, RequestHandler } from 'express';
-import type { Db } from '../../platform/db.js';
+import { withDb, type Db } from '../../platform/db.js';
 import { AppError } from '../../platform/errors.js';
 
 /**
@@ -54,7 +54,7 @@ export class PlatformGateService {
     const now = new Date();
     const expiresAt = new Date(now.getTime() + this.opts.ttlMinutes * 60_000);
     const issuer = this.issuerOf(ip);
-    await this.db.$transaction(async (tx) => {
+    await withDb(this.db, {}, async (tx) => {
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('platform_gate'))`;
       // This requester's earlier unused secrets are replaced. Secrets already used to sign in are
       // left alone, so a stranger cannot cut a signed-in administrator off by clicking five times.
@@ -104,7 +104,7 @@ export class PlatformGateService {
   async bind(gateId: string, userId: string): Promise<boolean> {
     const now = new Date();
     const expiresAt = new Date(now.getTime() + this.opts.sessionHours * 3_600_000);
-    return this.db.$transaction(async (tx) => {
+    return withDb(this.db, {}, async (tx) => {
       const claimed = await tx.platformGate.updateMany({
         where: { id: gateId, boundUserId: null, revokedAt: null },
         data: { boundUserId: userId, boundAt: now, expiresAt },

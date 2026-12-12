@@ -18,6 +18,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, NavLink, Navigate, Outlet, useLocation, useNavigate, useParams } from 'react-router';
 import { useAuth } from '../../auth/AuthProvider';
 import { api } from '../../lib/api';
+import { hasGate } from '../../lib/gate';
 import { companyPath, signInPath } from '../../lib/company-page';
 import { brandStyle } from '../../lib/theme';
 import { useDocumentBrand } from '../../lib/document-brand';
@@ -664,7 +665,8 @@ export function DashboardShell({
       if (res.status === 'rejected') throw res.reason;
     },
     onSettled: () => {
-      const back = signInPath(user);
+      // The platform area's secret address ends with the session: leave it for the public site.
+      const back = hasGate ? '/' : signInPath(user);
       clear();
       // A full load of the sign-in page (replacing this history entry) leaves nothing of the
       // signed-in screens in memory, so Back can only ever reach pages that ask for sign-in again.

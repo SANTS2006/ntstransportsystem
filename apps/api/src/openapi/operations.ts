@@ -1893,6 +1893,21 @@ export const operations: Record<string, Operation> = {
     permission: 'data.export',
     ok: 200,
   },
+  'POST /api/v1/platform-gate/issue': {
+    summary:
+      'Make a new secret address for the platform administration area (website five-click gesture)',
+    description:
+      'Public and rate limited. Needs the website gesture header. The secret is shown once and only its hash is kept.',
+    tag: 'Platform',
+    access: 'public',
+    ok: 201,
+  },
+  'GET /api/v1/platform-gate/check': {
+    summary: 'Is this secret address live? (x-platform-gate header)',
+    tag: 'Platform',
+    access: 'public',
+    ok: 204,
+  },
   'GET /api/v1/platform/analytics': {
     summary: 'Subscription, revenue and usage analytics (?from=&to=)',
     tag: 'Subscriptions',

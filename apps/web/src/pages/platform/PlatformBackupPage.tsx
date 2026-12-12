@@ -1,4 +1,5 @@
 import { useMutation } from '@tanstack/react-query';
+import { gateHeaders } from '../../lib/gate';
 import { DatabaseBackup, Download, FileUp, ShieldCheck } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { ErrorAlert } from '../../components/ui/Alert';
@@ -76,6 +77,7 @@ export function PlatformBackupPage() {
       const job = await finish(id);
       const res = await fetch(`/api/v1/platform/backup/jobs/${id}/file`, {
         credentials: 'same-origin',
+        headers: gateHeaders(),
       });
       if (!res.ok) throw await failure(res);
       const blob = await res.blob();
@@ -108,7 +110,7 @@ export function PlatformBackupPage() {
         res = await fetch(`/api/v1/platform/backup/restore?mode=${mode}`, {
           method: 'POST',
           credentials: 'same-origin',
-          headers: { 'content-type': 'application/gzip', 'x-csrf-token': csrf() },
+          headers: { ...gateHeaders(), 'content-type': 'application/gzip', 'x-csrf-token': csrf() },
           body: file,
         });
       } catch {

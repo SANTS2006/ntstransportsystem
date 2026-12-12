@@ -75,6 +75,13 @@ import { RoleService } from './modules/tenants/role.service.js';
 import { TenantService } from './modules/tenants/tenant.service.js';
 import { tenantRouter } from './modules/tenants/tenant.routes.js';
 import { MfaService } from './modules/authentication/mfa.service.js';
+import {
+  gateLogout,
+  platformGate,
+  PlatformGateService,
+  registerGates,
+} from './modules/platform-gate/gate.js';
+import { gateRouter } from './modules/platform-gate/gate.routes.js';
 import { originGuard, sessionLoader } from './modules/authentication/session.middleware.js';
 import { SecretBox } from './platform/secretbox.js';
 import type { Mailer } from './modules/notifications/mailer.js';
@@ -133,7 +140,11 @@ export function createApp({
       genReqId: (req) => (req as express.Request).id,
       customProps: (req) => ({ requestId: (req as express.Request).id }),
       serializers: {
-        req: (req) => ({ id: req.id, method: req.method, url: req.url?.split('?')[0] }),
+        req: (req) => ({
+          id: req.id,
+          method: req.method,
+          url: req.url?.split('?')[0]?.replace(/^\/[A-Za-z0-9]{32}(?=\/|$)/, '/[gate]'),
+        }),
       },
     }),
   );
@@ -223,6 +234,21 @@ export function createApp({
     // The client ID is public (it is in the page Google shows); the browser needs it to draw the button.
     if (verifier && env.GOOGLE_CLIENT_ID) features.googleClientId = env.GOOGLE_CLIENT_ID;
     v1.use(sessionLoader(auth, env));
+    // The platform area's secret address: its own doors, sign-out revocation, and the gate itself.
+    const gates = new PlatformGateService(db, {
+      ttlMinutes: env.PLATFORM_GATE_TTL_MIN,
+      sessionHours: env.PLATFORM_GATE_SESSION_HOURS,
+      key: env.MFA_ENCRYPTION_KEY ?? 'platform-gate',
+    });
+    registerGates(gates);
+    v1.use(gateRouter(gates, env));
+    {
+      const revoke = gateLogout(gates);
+      v1.use('/auth/logout', (req, res, next) =>
+        req.method === 'POST' ? revoke(req, res, next) : next(),
+      );
+    }
+    v1.use('/platform', platformGate(gates));
     // A write sent twice (double click, retry on a slow link) runs once and gets the same answer.
     v1.use(idempotency());
     // Passenger features belong to the Passenger role: staff acting as a company role switch first.

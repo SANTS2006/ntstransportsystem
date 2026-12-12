@@ -1760,3 +1760,24 @@ model Withdrawal {
   @@index([scope, tenantId, status])
   @@map("withdrawals")
 }
+
+/// A secret address prefix for the platform administration area (/<secret>/...). Only a hash is
+/// kept. It is unusable once it expires or is revoked, and signing out revokes it.
+model PlatformGate {
+  id            String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  secretHash    String    @unique @map("secret_hash")
+  /// A keyed hash of the requester's address: lets a newer request replace its own older, unused secret.
+  issuerHash    String    @map("issuer_hash")
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  expiresAt     DateTime  @map("expires_at") @db.Timestamptz(6)
+  revokedAt     DateTime? @map("revoked_at") @db.Timestamptz(6)
+  revokedReason String?   @map("revoked_reason")
+  /// The administrator it was first used by; no one else can use it afterwards.
+  boundUserId   String?   @map("bound_user_id") @db.Uuid
+  boundAt       DateTime? @map("bound_at") @db.Timestamptz(6)
+
+  @@index([boundUserId])
+  @@index([expiresAt])
+  @@index([issuerHash])
+  @@map("platform_gates")
+}

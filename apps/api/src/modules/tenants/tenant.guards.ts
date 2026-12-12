@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { withDb, type Db } from '../../platform/db.js';
 import { AppError } from '../../platform/errors.js';
 import type { TenantPrincipal } from '../authorization/policy.js';
+import { gateAllows, gatesInUse } from '../platform-gate/gate.js';
 import { writeAudit } from '../audit/audit.js';
 import {
   BILLING_EXEMPT,
@@ -186,6 +187,9 @@ export function platformGuard(db: Db, allowed: readonly PlatformRole[]): Request
       });
       return next(AppError.forbidden());
     }
+    // The secret address may only be used by the administrator who first used it.
+    const gates = gatesInUse();
+    if (gates && !(await gateAllows(gates, req, userId))) return next(AppError.notFound());
     req.platform = { userId, roles };
     next();
   };

@@ -1,5 +1,7 @@
 import { lazy, Suspense, type ReactNode } from 'react';
 import { createBrowserRouter, Navigate } from 'react-router';
+import { GateGuard } from './components/layout/GateGuard';
+import { GATE_BASE } from './lib/gate';
 import { AuthLayout } from './components/layout/AuthLayout';
 import { CompanyPublicLayout } from './components/layout/CompanyPublicLayout';
 import { LegacyRedirect, RequireAuth } from './components/layout/Layouts';
@@ -229,178 +231,186 @@ function RootRedirect() {
   return <Navigate to={slug ? `/${slug}` : '/platform-admin-login'} replace />;
 }
 
-export const router = createBrowserRouter([
-  // The system itself has no public site: each company has its own at /<web-address-name>.
-  { path: '/', element: <RootRedirect /> },
-  { path: '/terms', element: s(<TermsPage />) },
-  { path: '/privacy', element: s(<PrivacyPage />) },
-  {
-    path: '/pay/return',
-    element: (
-      <RequireAuth>
-        <main className="w-full p-4">{s(<PayReturnPage />)}</main>
-      </RequireAuth>
-    ),
-  },
-  {
-    element: <AuthLayout />,
-    children: [
-      { path: '/platform-admin-login', element: s(<LoginPage />) },
-      { path: '/login', element: <Navigate to="/platform-admin-login" replace /> },
-      { path: '/platform-admin/login', element: <Navigate to="/platform-admin-login" replace /> },
-      { path: '/change-password', element: s(<ChangePasswordPage />) },
-      { path: '/:slug/login', element: s(<LoginPage />) },
-      { path: '/:slug/change-password', element: s(<ChangePasswordPage />) },
-      { path: '/:slug/register', element: s(<RegisterPage />) },
-      { path: '/:slug/forgot-password', element: s(<ForgotPasswordPage />) },
-      { path: '/:slug/reset-password', element: s(<ResetPasswordPage />) },
-      { path: '/:slug/verify-email', element: s(<VerifyEmailPage />) },
-      { path: '/:slug/verify-email-code', element: s(<VerifyEmailCodePage />) },
-      { path: '/:slug/verify-phone', element: s(<VerifyPhonePage />) },
-      { path: '/:slug/reset-password-phone', element: s(<ResetPhonePasswordPage />) },
-      { path: '/register', element: <Navigate to="/platform-admin-login" replace /> },
-      { path: '/verify-email', element: s(<VerifyEmailPage />) },
-      { path: '/verify-email-code', element: s(<VerifyEmailCodePage />) },
-      { path: '/forgot-password', element: s(<ForgotPasswordPage />) },
-      { path: '/reset-password', element: s(<ResetPasswordPage />) },
-      { path: '/verify-phone', element: s(<VerifyPhonePage />) },
-      { path: '/reset-password-phone', element: s(<ResetPhonePasswordPage />) },
-    ],
-  },
-  {
-    path: '/billing/return',
-    element: <RequireAuth>{s(<BillingReturnPage />)}</RequireAuth>,
-  },
-  // Old addresses lead to the same page under the company's web address.
-  {
-    path: '/app/*',
-    element: (
-      <RequireAuth>
-        <LegacyRedirect />
-      </RequireAuth>
-    ),
-  },
-  {
-    path: '/c/:tenantId/*',
-    element: (
-      <RequireAuth>
-        <LegacyRedirect />
-      </RequireAuth>
-    ),
-  },
-  {
-    path: '/:slug/app/*',
-    element: (
-      <RequireAuth>
-        <LegacyRedirect />
-      </RequireAuth>
-    ),
-  },
-  {
-    // Everything a company's people see (every role, passengers included) lives directly under the
-    // company's web address: /<company>/dashboard, /<company>/bookings ...
-    path: '/:slug',
-    element: (
-      <RequireAuth>
-        <Workspace />
-      </RequireAuth>
-    ),
-    children: [
-      {
-        path: 'dashboard',
-        element: <ByMode staff={s(<CompanyDashboard />)} passenger={s(<PassengerDashboard />)} />,
-      },
-      { path: 'profile', element: s(<ProfilePage />) },
-      { path: 'security', element: s(<SecurityPage />) },
-      { path: 'notifications', element: s(<NotificationsPage />) },
-      { path: 'notifications/:id', element: s(<NotificationDetailPage />) },
-      // Passenger pages
-      { path: 'bookings/:id', element: s(<MyTicketsPage />) },
-      { path: 'bookings/:id/pay', element: s(<PayMethodPage />) },
-      { path: 'applications', element: s(<MyApplicationsPage />) },
-      { path: 'complaints/new', element: s(<NewComplaintPage />) },
-      { path: 'complaints/:id', element: s(<ComplaintThreadPage />) },
-      // The same address for both: the company's desk for staff, "my ..." for passengers
-      {
-        path: 'bookings',
-        element: <ByMode staff={s(<BookingsPage />)} passenger={s(<MyBookingsPage />)} />,
-      },
-      {
-        path: 'complaints',
-        element: <ByMode staff={s(<ComplaintsPage />)} passenger={s(<MyComplaintsPage />)} />,
-      },
-      // Staff pages
-      { path: 'company', element: s(<CompanyOverview />) },
-      { path: 'branding', element: s(<BrandingPage />) },
-      { path: 'members', element: s(<CompanyStaffPage />) },
-      { path: 'users', element: s(<UsersPage />) },
-      { path: 'roles', element: s(<RolesPage />) },
-      { path: 'audit', element: s(<ActivityPage />) },
-      { path: 'locations', element: s(<LocationsPage />) },
-      { path: 'vehicles', element: s(<VehiclesPage />) },
-      { path: 'routes', element: s(<RoutesPage />) },
-      { path: 'trip-manager', element: s(<TripsPage />) },
-      { path: 'payments', element: s(<PaymentSettingsPage />) },
-      { path: 'boarding', element: s(<BoardingPage />) },
-      { path: 'reports', element: s(<ReportsPage />) },
-      { path: 'recruitment', element: s(<RecruitmentPage />) },
-      { path: 'pos', element: s(<PosPage />) },
-      { path: 'billing', element: s(<BillingPage />) },
-      { path: 'funds', element: s(<FundsPage />) },
-      { path: 'customer-feedback', element: s(<CompanyFeedbackPage />) },
-      { path: 'salaries', element: s(<SalariesPage />) },
-      { path: 'my-salary', element: s(<MySalaryPage />) },
-      { path: 'dispatch', element: s(<DispatchPage />) },
-      { path: 'calendar', element: s(<CalendarPage />) },
-      { path: 'seat-layouts', element: s(<SeatLayoutsPage />) },
-      { path: 'maintenance', element: s(<MaintenancePage />) },
-    ],
-  },
-  {
-    path: '/platform',
-    element: <RequireAuth>{s(<PlatformLayout />)}</RequireAuth>,
-    children: [
-      { index: true, element: <Navigate to="dashboard" replace /> },
-      { path: 'dashboard', element: s(<PlatformOverviewPage />) },
-      { path: 'overview', element: <Navigate to="../dashboard" replace /> },
-      { path: 'enquiries', element: s(<EnquiriesPage />) },
-      { path: 'plans', element: s(<PlansPage />) },
-      { path: 'subscription-payments', element: s(<SubscriptionPaymentsPage />) },
-      { path: 'analytics', element: s(<AnalyticsPage />) },
-      { path: 'feedback', element: s(<PlatformFeedbackPage />) },
-      { path: 'notifications', element: s(<NotificationsPage />) },
-      { path: 'notifications/:id', element: s(<NotificationDetailPage />) },
-      { path: 'companies', element: s(<PlatformTenantsPage />) },
-      { path: 'audit', element: s(<PlatformAuditPage />) },
-      { path: 'profile', element: s(<ProfilePage />) },
-      { path: 'security', element: s(<SecurityPage />) },
-      { path: 'email', element: s(<PlatformEmailPage />) },
-      { path: 'backup', element: s(<PlatformBackupPage />) },
-      { path: 'data', element: s(<DataPage />) },
-      { path: 'maintenance', element: s(<PlatformMaintenancePage />) },
-    ],
-  },
-  {
-    path: '/:slug',
-    element: <CompanyPublicLayout />,
-    children: [
-      { index: true, element: s(<CompanyHome />) },
-      { path: 'trips', element: s(<TripSearchPage />) },
-      { path: 'trips/:tripId', element: s(<TripBookPage />) },
-      { path: 'jobs', element: s(<JobBoardPage />) },
-      { path: 'jobs/:id', element: s(<JobDetailPage />) },
-      { path: 'feedback', element: s(<PublicFeedbackPage />) },
-    ],
-  },
-  {
-    path: '/dashboard',
-    element: (
-      <RequireAuth>
-        <LegacyRedirect />
-      </RequireAuth>
-    ),
-  },
-  // An unknown page under a company's address gets that company's own 404.
-  { path: '/:slug/*', element: s(<CompanyNotFoundPage />) },
-  { path: '*', element: s(<NotFoundPage />) },
-]);
+export const router = createBrowserRouter(
+  [
+    // The system itself has no public site: each company has its own at /<web-address-name>.
+    { path: '/', element: <RootRedirect /> },
+    { path: '/terms', element: s(<TermsPage />) },
+    { path: '/privacy', element: s(<PrivacyPage />) },
+    {
+      path: '/pay/return',
+      element: (
+        <RequireAuth>
+          <main className="w-full p-4">{s(<PayReturnPage />)}</main>
+        </RequireAuth>
+      ),
+    },
+    {
+      element: <AuthLayout />,
+      children: [
+        { path: '/platform-admin-login', element: <GateGuard>{s(<LoginPage />)}</GateGuard> },
+        { path: '/login', element: <Navigate to="/platform-admin-login" replace /> },
+        { path: '/platform-admin/login', element: <Navigate to="/platform-admin-login" replace /> },
+        { path: '/change-password', element: s(<ChangePasswordPage />) },
+        { path: '/:slug/login', element: s(<LoginPage />) },
+        { path: '/:slug/change-password', element: s(<ChangePasswordPage />) },
+        { path: '/:slug/register', element: s(<RegisterPage />) },
+        { path: '/:slug/forgot-password', element: s(<ForgotPasswordPage />) },
+        { path: '/:slug/reset-password', element: s(<ResetPasswordPage />) },
+        { path: '/:slug/verify-email', element: s(<VerifyEmailPage />) },
+        { path: '/:slug/verify-email-code', element: s(<VerifyEmailCodePage />) },
+        { path: '/:slug/verify-phone', element: s(<VerifyPhonePage />) },
+        { path: '/:slug/reset-password-phone', element: s(<ResetPhonePasswordPage />) },
+        { path: '/register', element: <Navigate to="/platform-admin-login" replace /> },
+        { path: '/verify-email', element: s(<VerifyEmailPage />) },
+        { path: '/verify-email-code', element: s(<VerifyEmailCodePage />) },
+        { path: '/forgot-password', element: s(<ForgotPasswordPage />) },
+        { path: '/reset-password', element: s(<ResetPasswordPage />) },
+        { path: '/verify-phone', element: s(<VerifyPhonePage />) },
+        { path: '/reset-password-phone', element: s(<ResetPhonePasswordPage />) },
+      ],
+    },
+    {
+      path: '/billing/return',
+      element: <RequireAuth>{s(<BillingReturnPage />)}</RequireAuth>,
+    },
+    // Old addresses lead to the same page under the company's web address.
+    {
+      path: '/app/*',
+      element: (
+        <RequireAuth>
+          <LegacyRedirect />
+        </RequireAuth>
+      ),
+    },
+    {
+      path: '/c/:tenantId/*',
+      element: (
+        <RequireAuth>
+          <LegacyRedirect />
+        </RequireAuth>
+      ),
+    },
+    {
+      path: '/:slug/app/*',
+      element: (
+        <RequireAuth>
+          <LegacyRedirect />
+        </RequireAuth>
+      ),
+    },
+    {
+      // Everything a company's people see (every role, passengers included) lives directly under the
+      // company's web address: /<company>/dashboard, /<company>/bookings ...
+      path: '/:slug',
+      element: (
+        <RequireAuth>
+          <Workspace />
+        </RequireAuth>
+      ),
+      children: [
+        {
+          path: 'dashboard',
+          element: <ByMode staff={s(<CompanyDashboard />)} passenger={s(<PassengerDashboard />)} />,
+        },
+        { path: 'profile', element: s(<ProfilePage />) },
+        { path: 'security', element: s(<SecurityPage />) },
+        { path: 'notifications', element: s(<NotificationsPage />) },
+        { path: 'notifications/:id', element: s(<NotificationDetailPage />) },
+        // Passenger pages
+        { path: 'bookings/:id', element: s(<MyTicketsPage />) },
+        { path: 'bookings/:id/pay', element: s(<PayMethodPage />) },
+        { path: 'applications', element: s(<MyApplicationsPage />) },
+        { path: 'complaints/new', element: s(<NewComplaintPage />) },
+        { path: 'complaints/:id', element: s(<ComplaintThreadPage />) },
+        // The same address for both: the company's desk for staff, "my ..." for passengers
+        {
+          path: 'bookings',
+          element: <ByMode staff={s(<BookingsPage />)} passenger={s(<MyBookingsPage />)} />,
+        },
+        {
+          path: 'complaints',
+          element: <ByMode staff={s(<ComplaintsPage />)} passenger={s(<MyComplaintsPage />)} />,
+        },
+        // Staff pages
+        { path: 'company', element: s(<CompanyOverview />) },
+        { path: 'branding', element: s(<BrandingPage />) },
+        { path: 'members', element: s(<CompanyStaffPage />) },
+        { path: 'users', element: s(<UsersPage />) },
+        { path: 'roles', element: s(<RolesPage />) },
+        { path: 'audit', element: s(<ActivityPage />) },
+        { path: 'locations', element: s(<LocationsPage />) },
+        { path: 'vehicles', element: s(<VehiclesPage />) },
+        { path: 'routes', element: s(<RoutesPage />) },
+        { path: 'trip-manager', element: s(<TripsPage />) },
+        { path: 'payments', element: s(<PaymentSettingsPage />) },
+        { path: 'boarding', element: s(<BoardingPage />) },
+        { path: 'reports', element: s(<ReportsPage />) },
+        { path: 'recruitment', element: s(<RecruitmentPage />) },
+        { path: 'pos', element: s(<PosPage />) },
+        { path: 'billing', element: s(<BillingPage />) },
+        { path: 'funds', element: s(<FundsPage />) },
+        { path: 'customer-feedback', element: s(<CompanyFeedbackPage />) },
+        { path: 'salaries', element: s(<SalariesPage />) },
+        { path: 'my-salary', element: s(<MySalaryPage />) },
+        { path: 'dispatch', element: s(<DispatchPage />) },
+        { path: 'calendar', element: s(<CalendarPage />) },
+        { path: 'seat-layouts', element: s(<SeatLayoutsPage />) },
+        { path: 'maintenance', element: s(<MaintenancePage />) },
+      ],
+    },
+    {
+      path: '/platform',
+      element: (
+        <GateGuard>
+          <RequireAuth>{s(<PlatformLayout />)}</RequireAuth>
+        </GateGuard>
+      ),
+      children: [
+        { index: true, element: <Navigate to="dashboard" replace /> },
+        { path: 'dashboard', element: s(<PlatformOverviewPage />) },
+        { path: 'overview', element: <Navigate to="../dashboard" replace /> },
+        { path: 'enquiries', element: s(<EnquiriesPage />) },
+        { path: 'plans', element: s(<PlansPage />) },
+        { path: 'subscription-payments', element: s(<SubscriptionPaymentsPage />) },
+        { path: 'analytics', element: s(<AnalyticsPage />) },
+        { path: 'feedback', element: s(<PlatformFeedbackPage />) },
+        { path: 'notifications', element: s(<NotificationsPage />) },
+        { path: 'notifications/:id', element: s(<NotificationDetailPage />) },
+        { path: 'companies', element: s(<PlatformTenantsPage />) },
+        { path: 'audit', element: s(<PlatformAuditPage />) },
+        { path: 'profile', element: s(<ProfilePage />) },
+        { path: 'security', element: s(<SecurityPage />) },
+        { path: 'email', element: s(<PlatformEmailPage />) },
+        { path: 'backup', element: s(<PlatformBackupPage />) },
+        { path: 'data', element: s(<DataPage />) },
+        { path: 'maintenance', element: s(<PlatformMaintenancePage />) },
+      ],
+    },
+    {
+      path: '/:slug',
+      element: <CompanyPublicLayout />,
+      children: [
+        { index: true, element: s(<CompanyHome />) },
+        { path: 'trips', element: s(<TripSearchPage />) },
+        { path: 'trips/:tripId', element: s(<TripBookPage />) },
+        { path: 'jobs', element: s(<JobBoardPage />) },
+        { path: 'jobs/:id', element: s(<JobDetailPage />) },
+        { path: 'feedback', element: s(<PublicFeedbackPage />) },
+      ],
+    },
+    {
+      path: '/dashboard',
+      element: (
+        <RequireAuth>
+          <LegacyRedirect />
+        </RequireAuth>
+      ),
+    },
+    // An unknown page under a company's address gets that company's own 404.
+    { path: '/:slug/*', element: s(<CompanyNotFoundPage />) },
+    { path: '*', element: s(<NotFoundPage />) },
+  ],
+  // The platform area is opened on a secret address prefix; the router adds it to every link.
+  GATE_BASE ? { basename: GATE_BASE } : {},
+);

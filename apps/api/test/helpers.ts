@@ -15,6 +15,7 @@ import { loadEnv } from '../src/config/env.js';
 import type { Mailer, MailMessage } from '../src/modules/notifications/mailer.js';
 import type { SmsSender } from '../src/platform/sms.js';
 import { createDb, withDb, type Db } from '../src/platform/db.js';
+import { hashSecret, makeSecret } from '../src/modules/platform-gate/gate.js';
 import { hashPassword } from '../src/platform/crypto.js';
 import { createLogger } from '../src/platform/logger.js';
 
@@ -145,6 +146,8 @@ type Method = 'get' | 'post' | 'patch' | 'put' | 'delete';
 export interface Client {
   email: string;
   userId: string;
+  /** The secret platform address this client holds (sent with every call). */
+  gate: string;
   /** Authenticated request with session + CSRF headers already attached. */
   call: (method: Method, path: string) => request.Test;
 }
@@ -204,13 +207,26 @@ export async function loginClient(
     .expect(200);
   const sid = cookieOf(res, 'sid');
   const csrf = cookieOf(res, 'csrf');
+  // Every client holds its own secret platform address (the platform area is closed without one).
+  const gate = makeSecret();
+  await db.platformGate.create({
+    data: {
+      secretHash: hashSecret(gate),
+      issuerHash: 'test',
+      expiresAt: new Date(Date.now() + 86_400_000),
+    },
+  });
   return {
     email,
     userId: user.id,
+    gate,
     call: (method, path) => {
       const agent = request(app);
       const req = agent[method](`/api/v1${path}`);
-      return req.set('Cookie', `sid=${sid}; csrf=${csrf}`).set('x-csrf-token', csrf);
+      return req
+        .set('Cookie', `sid=${sid}; csrf=${csrf}`)
+        .set('x-csrf-token', csrf)
+        .set('x-platform-gate', gate);
     },
   };
 }

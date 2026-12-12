@@ -1,3 +1,5 @@
+import { gateHeaders } from './gate';
+
 const BASE = '/api/v1';
 // Generous default for slow mobile links; override per environment with VITE_API_TIMEOUT_MS.
 const REQUEST_TIMEOUT_MS = Number(import.meta.env.VITE_API_TIMEOUT_MS) || 30_000;
@@ -84,7 +86,11 @@ async function send<T>(path: string, opts: RequestOptions): Promise<T> {
 
 async function once<T>(path: string, opts: RequestOptions, idempotencyKey?: string): Promise<T> {
   const method = opts.method ?? 'GET';
-  const headers: Record<string, string> = { accept: 'application/json', ...opts.headers };
+  const headers: Record<string, string> = {
+    accept: 'application/json',
+    ...gateHeaders(),
+    ...opts.headers,
+  };
   if (idempotencyKey) headers['Idempotency-Key'] = idempotencyKey;
   if (typeof navigator !== 'undefined' && navigator.onLine === false) {
     throw new ApiError(0, 'NETWORK', 'You are offline. Check your connection and try again.');

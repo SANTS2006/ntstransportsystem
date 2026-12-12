@@ -111,6 +111,11 @@ export function mountWeb(app: Express, dir: string, siteDir?: string): void {
     if (/\.[A-Za-z0-9]+$/.test(req.path)) return next();
     res.setHeader('Content-Security-Policy', WEB_CSP);
     res.setHeader('Cache-Control', 'no-store');
+    // The platform area's secret address must not travel to other sites or into search engines.
+    if (/^\/[A-Za-z0-9]{32}(\/|$)/.test(req.path)) {
+      res.setHeader('Referrer-Policy', 'no-referrer');
+      res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+    }
     res.sendFile(index);
   });
 }

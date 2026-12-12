@@ -41,6 +41,28 @@ export function mountLayout() {
     </div>`;
   document.body.prepend(header);
 
+  // The server makes a fresh secret address each time; it goes straight into the address bar and
+  // is never kept, shown or logged.
+  let asking = false;
+  const openPlatformSignIn = async () => {
+    if (asking) return;
+    asking = true;
+    try {
+      const res = await fetch('/api/v1/platform-gate/issue', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'x-gate-activation': 'five-click' },
+      });
+      if (!res.ok) return;
+      const { secret } = await res.json();
+      if (/^[A-Za-z0-9]{32}$/.test(secret)) location.assign('/' + secret + '/platform-admin-login');
+    } catch {
+      /* the gesture simply does nothing */
+    } finally {
+      asking = false;
+    }
+  };
+
   // Five quick clicks on an empty part of the bar open the platform administrators' sign-in. There is
   // no visible link to it anywhere on the site.
   let taps = 0;
@@ -52,7 +74,7 @@ export function mountLayout() {
     last = now;
     if (taps >= 5) {
       taps = 0;
-      location.assign('/platform-admin-login');
+      openPlatformSignIn();
     }
   });
 

@@ -35,6 +35,9 @@ const baseSchema = z.object({
   MONIME_API_BASE: z.url().default('https://api.monime.io/v1'),
   // Multiplies auth rate limits. Exists so test suites that create many users are not throttled;
   // must be 1 in production (enforced below).
+  // Platform admin secret address: minutes an unused one lives, and hours one lives after sign-in.
+  PLATFORM_GATE_TTL_MIN: z.coerce.number().int().min(1).max(120).default(10),
+  PLATFORM_GATE_SESSION_HOURS: z.coerce.number().int().min(1).max(72).default(12),
   RATE_LIMIT_SCALE: z.coerce.number().int().min(1).max(1000).default(1),
   // Brevo transactional email. The sender address must be verified in Brevo.
   BREVO_API_KEY: z.string().min(10).optional(),

@@ -6,6 +6,7 @@ import { Alert, ErrorAlert } from '../../components/ui/Alert';
 import { Button } from '../../components/ui/Button';
 import { Card, StatusBadge } from '../../components/ui/Card';
 import { PageLoader } from '../../components/ui/Spinner';
+import { gateHeaders } from '../../lib/gate';
 import { api } from '../../lib/api';
 
 interface Company {
@@ -35,6 +36,7 @@ export function DataPage() {
     try {
       const res = await fetch(`/api/v1/platform/data/tenants/${c.id}/export`, {
         credentials: 'same-origin',
+        headers: gateHeaders(),
       });
       if (!res.ok) throw new Error('The export could not be made.');
       const url = URL.createObjectURL(await res.blob());

@@ -16,7 +16,8 @@ export function GateGuard({ children }: { children: ReactNode }) {
     retry: false,
     refetchOnWindowFocus: true,
     staleTime: 30_000,
-    queryFn: ({ signal }) => api('/platform-gate/check', { signal }),
+    // A 204 has no body, and a query may not resolve to undefined.
+    queryFn: ({ signal }) => api('/platform-gate/check', { signal }).then(() => true),
   });
   if (!hasGate || check.isError) return <NotFoundPage />;
   if (check.isPending) return <PageLoader label="Loading" full />;
